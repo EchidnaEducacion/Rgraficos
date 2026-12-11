@@ -21,7 +21,7 @@ Recursos gráficos que quedan por rehacer y subir a este repositorio. Los nombre
   - [x] Script de exportación: `scripts/exportar-programas.mjs`
   - [x] Escala (1 unidad de bloque = 1 px), colores e iconos de EchidnaML 1.6.2 y letra Arial
   - [x] `programa-hola-mundo`
-  - [x] Ejemplos de EchidnaML comunes al manual (18 programas, 28 imágenes) y `programa-modelo-numeros`
+  - [x] Ejemplos de EchidnaML comunes al manual (18 programas, 26 imágenes) y `programa-modelo-numeros`
     de LearningML
   - [ ] Pendientes de que se carguen los `.sb3` buenos (los que había no coinciden con los ejemplos de
     EchidnaML 1.6.2 y se han descartado):
