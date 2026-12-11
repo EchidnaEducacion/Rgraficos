@@ -7,17 +7,19 @@
  *   npx @puppeteer/browsers install chrome-headless-shell@stable --path ~/.cache/puppeteer
  *   node exportar-programas.mjs [archivo.sb3 ...]
  *
- * Sin argumentos exporta todos los .sb3 de software/echidnablocks/fuentes/ y
- * software/learningml/fuentes/. Cada programa se guarda en la carpeta padre de
- * fuentes/ con el nombre del .sb3: fuentes/programa-hola-mundo.sb3 →
- * programa-hola-mundo.svg y programa-hola-mundo.png.
+ * Sin argumentos exporta todos los .sb3 de software/echidnablocks/programas/fuentes/ y
+ * software/learningml/programas/fuentes/. Cada hilo (bloque superior) se guarda en la carpeta
+ * padre de fuentes/ con el nombre del .sb3: fuentes/programa-hola-mundo.sb3 →
+ * programa-hola-mundo.svg y programa-hola-mundo.png. Si hay programas en varios
+ * objetos se añade el del objeto (-escenario, -objeto1…) y si un objeto tiene varios
+ * hilos se numeran en orden de lectura (-1, -2…).
  *
  * Cómo funciona:
  *  1. Extrae el app.asar de EchidnaML instalado a una carpeta temporal (fuera del
  *     repositorio) y sirve lml-services/ en local, igual que main/startWebServer.js.
  *  2. Abre scratch/index.html en Chrome sin pantalla y carga el .sb3 con
  *     Archivo > Cargar desde tu ordenador.
- *  3. Copia cada programa (bloque superior del área de bloques) a un SVG propio:
+ *  3. Selecciona el escenario y cada objeto y copia cada hilo a un SVG propio:
  *     estilos calculados escritos como atributos, iconos incrustados como data URI,
  *     texto convertido en trazos con la fuente de --fuente, fondo transparente,
  *     margen uniforme y escala fija (1 unidad de bloque = 1 px).
@@ -46,7 +48,7 @@ import opentype from 'opentype.js';
 import puppeteer from 'puppeteer-core';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const CARPETAS_FUENTES = ['software/echidnablocks/fuentes', 'software/learningml/fuentes'];
+const CARPETAS_FUENTES = ['software/echidnablocks/programas/fuentes', 'software/learningml/programas/fuentes'];
 
 const { values: opciones, positionals } = parseArgs({
   allowPositionals: true,
@@ -151,6 +153,41 @@ function listarSb3() {
 
 const pausa = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
+// Lienzo de bloques del área de programación (la paleta tiene otro, dentro de .blocklyFlyout).
+const LIENZO_PRINCIPAL = 'svg.blocklySvg > g.blocklyWorkspace > g.blocklyBlockCanvas';
+
+const idsDelLienzo = (pagina) =>
+  pagina.evaluate((L) => [...document.querySelector(L).children].map((g) => g.getAttribute('data-id')).join(','), LIENZO_PRINCIPAL);
+
+/** Nombres del escenario y de los objetos, en el orden de la lista de objetos. */
+async function listarObjetos(pagina) {
+  const objetos = await pagina.$$eval('[class*=sprite-selector-item_sprite-name]', (es) => es.map((e) => e.textContent));
+  return ['Escenario', ...objetos];
+}
+
+/** Selecciona el escenario o un objeto y espera a que el área de bloques muestre sus programas. */
+async function seleccionarObjeto(pagina, nombre) {
+  const antes = await idsDelLienzo(pagina);
+  const elemento = nombre === 'Escenario'
+    ? await pagina.$('[class*=stage-selector_stage-selector_]')
+    : await pagina.$(`xpath/.//*[contains(@class,"sprite-selector-item_sprite-name")][.=${JSON.stringify(nombre)}]`);
+  if (!elemento) throw new Error(`No se encuentra el objeto «${nombre}»`);
+  await elemento.click();
+  // Esperar a que cambie el área de bloques (o un momento, si ya estaba seleccionado o
+  // tiene los mismos bloques) y a que se quede quieta.
+  let anterior = antes;
+  let quietos = 0;
+  for (let i = 0; i < 40 && quietos < 3; i++) {
+    await pausa(150);
+    const ids = await idsDelLienzo(pagina);
+    quietos = ids === anterior && (ids !== antes || i >= 6) ? quietos + 1 : 0;
+    anterior = ids;
+  }
+}
+
+const enKebab = (texto) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
 async function cargarSb3(pagina, sb3) {
   const archivo = await pagina.waitForSelector('xpath/.//span[normalize-space()="Archivo"]');
   const caja = await archivo.boundingBox();
@@ -160,16 +197,17 @@ async function cargarSb3(pagina, sb3) {
   );
   const [selector] = await Promise.all([pagina.waitForFileChooser(), cargar.evaluate((e) => e.click())]);
   await selector.accept([sb3]);
-  // Esperar a que el título pase a ser el nombre del archivo y los bloques dejen de cambiar.
+  // Esperar a que el título pase a ser el nombre del archivo y los bloques dejen de cambiar
+  // (el objeto seleccionado al abrir puede no tener bloques: entonces, un poco más).
   const titulo = path.basename(sb3, '.sb3');
   let anterior = -1;
   for (let i = 0; i < 50; i++) {
     await pausa(300);
-    const [bloques, actual] = await pagina.evaluate(() => [
-      document.querySelectorAll('.blocklyWorkspace > .blocklyBlockCanvas [data-id]').length,
+    const [bloques, actual] = await pagina.evaluate((L) => [
+      document.querySelectorAll(`${L} [data-id]`).length,
       document.querySelector('[class*=project-title-input]')?.value,
-    ]);
-    if (actual === titulo && bloques > 0 && bloques === anterior) return;
+    ], LIENZO_PRINCIPAL);
+    if (actual === titulo && bloques === anterior && (bloques > 0 || i >= 6)) return;
     anterior = bloques;
   }
   throw new Error(`No se cargó ${sb3}`);
@@ -179,7 +217,7 @@ async function cargarSb3(pagina, sb3) {
  * Se ejecuta en la página: devuelve un SVG por programa, con los estilos ya
  * escritos como atributos y el texto como lista de glifos con su posición.
  */
-function copiarProgramas(margen) {
+function copiarProgramas(margen, LIENZO) {
   const SVGNS = 'http://www.w3.org/2000/svg';
   const XLINK = 'http://www.w3.org/1999/xlink';
   // Propiedades que se copian como atributos, con su valor por defecto (que se omite).
@@ -188,7 +226,7 @@ function copiarProgramas(margen) {
     'stroke-width': '1px', 'stroke-opacity': '1', 'stroke-linecap': 'butt',
     'stroke-linejoin': 'miter', 'stroke-dasharray': 'none', opacity: '1',
   };
-  const lienzo = document.querySelector('.blocklyWorkspace > .blocklyBlockCanvas');
+  const lienzo = document.querySelector(LIENZO);
   const programas = [];
 
   // Distancia de la línea base a la parte superior de la caja de un carácter,
@@ -274,14 +312,26 @@ function copiarProgramas(margen) {
     const y = caja.y - margen;
     const ancho = caja.width + 2 * margen;
     const alto = caja.height + 2 * margen;
+    const posicion = original.transform.baseVal.consolidate()?.matrix ?? { e: 0, f: 0 };
     programas.push({
       id: original.getAttribute('data-id'),
+      x: posicion.e,
+      y: posicion.f,
       textos,
       caja: [x, y, ancho, alto],
       contenido: copia.innerHTML,
     });
   }
-  return programas;
+  // Orden de lectura: por filas de arriba abajo (hilos con menos de 50 de diferencia de
+  // altura cuentan como la misma fila) y, dentro de cada fila, de izquierda a derecha.
+  programas.sort((a, b) => a.y - b.y);
+  const filas = [];
+  for (const p of programas) {
+    const fila = filas.at(-1);
+    if (fila && p.y - fila[0].y < 50) fila.push(p);
+    else filas.push([p]);
+  }
+  return filas.flatMap((fila) => fila.sort((a, b) => a.x - b.x));
 }
 
 // ---------------------------------------------------------------- composición
@@ -391,18 +441,29 @@ async function main() {
       await pagina.evaluate(() => document.fonts.load('16px RgraficosBloques'));
       await cargarSb3(pagina, sb3);
 
-      const programas = await pagina.evaluate(copiarProgramas, MARGEN);
+      // Programas de cada objeto (y del escenario) que tenga alguno.
+      const porObjeto = [];
+      for (const objeto of await listarObjetos(pagina)) {
+        await seleccionarObjeto(pagina, objeto);
+        const programas = await pagina.evaluate(copiarProgramas, MARGEN, LIENZO_PRINCIPAL);
+        if (programas.length) porObjeto.push({ objeto, programas });
+      }
       const nombre = path.basename(sb3, '.sb3');
       const salida = path.dirname(path.dirname(sb3));
-      if (programas.length > 1) {
-        console.warn(`⚠ ${nombre}.sb3 tiene ${programas.length} programas: se numeran -1, -2… (revisa los nombres)`);
-      }
-      for (const [i, programa] of programas.entries()) {
-        const base = programas.length > 1 ? `${nombre}-${i + 1}` : nombre;
-        const svg = await incrustarImagenes(componerSvg(programa, fuente), cache);
-        fs.writeFileSync(path.join(salida, `${base}.svg`), svg);
-        await svgAPng(navegador, svg, path.join(salida, `${base}.png`));
-        console.log(`✓ ${path.relative(REPO, path.join(salida, base))}.svg y .png (EchidnaML ${version})`);
+      // Una imagen por hilo: -<objeto> si hay programas en varios objetos y -1, -2… si un
+      // objeto tiene varios hilos (en orden de lectura en el área de bloques).
+      for (const { objeto, programas } of porObjeto) {
+        for (const [i, programa] of programas.entries()) {
+          const base = [
+            nombre,
+            porObjeto.length > 1 ? enKebab(objeto) : null,
+            programas.length > 1 ? String(i + 1) : null,
+          ].filter(Boolean).join('-');
+          const svg = await incrustarImagenes(componerSvg(programa, fuente), cache);
+          fs.writeFileSync(path.join(salida, `${base}.svg`), svg);
+          await svgAPng(navegador, svg, path.join(salida, `${base}.png`));
+          console.log(`✓ ${path.relative(REPO, path.join(salida, base))}.svg y .png (EchidnaML ${version})`);
+        }
       }
       await pagina.close();
     }
