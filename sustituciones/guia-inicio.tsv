@@ -1,0 +1,35 @@
+# Sustituciones en GuiaInicioEchidnaML (docs/ y slides/).
+# Columnas (separadas por tabuladores): imagen antigua, imagen de Rgraficos y nota.
+# Varias imágenes nuevas separadas por « + » (se sustituyen a mano: cambia la maquetación).
+# Sin imagen nueva: todavía no existe en Rgraficos.
+antigua	nueva	nota
+HolaMundo.png	software/echidnablocks/programas/programa-hola-mundo.svg
+Semaforo.png	software/echidnablocks/programas/programa-semaforo.svg
+Ejemplo_encender_apagar_led_pulsadores.png	software/echidnablocks/programas/programa-encender-apagar-led.svg
+Ejemplo_pulsador_memoria.png	software/echidnablocks/programas/programa-pulsador-memoria.svg
+Ejemplo_pulsador-zumbador.png	software/echidnablocks/programas/programa-pulsador-sonido.svg
+Ejemplo_sensor_luz.png	software/echidnablocks/programas/programa-sensor-luz.svg
+Ejemplo_MkMk_piano.png	software/echidnablocks/programas/programa-mkmk-piano-1.svg
+Ejemplo_MkMk_sensibilidad.png	software/echidnablocks/programas/programa-mkmk-piano-2.svg
+Ejemplo_temperatura.png	software/echidnablocks/programas/programa-dice-temperatura.svg	El texto cambia: «Hola, ahora hace…» pasa a «Hola, hace…», como en el ejemplo de EchidnaML
+Ejemplo_temperatura_RGB.png	software/echidnablocks/programas/programa-termometro-rgb.svg
+Ejemplo_RGB_anidados.png	software/echidnablocks/programas/programa-rgb-anidado-1.svg + software/echidnablocks/programas/programa-rgb-anidado-2.svg
+Ejemplo_vumetro.png	software/echidnablocks/programas/programa-vumetro.svg
+Ejemplo_Vumetro-media.png	software/echidnablocks/programas/programa-vumetro-media-sonido-1.svg + software/echidnablocks/programas/programa-vumetro-media-sonido-2.svg
+Ejemplo_Telesketch_eje_x.png	software/echidnablocks/programas/programa-telesketch-guia-inicio.svg
+Ejemplo_acelerometro_eje_x.png	software/echidnablocks/programas/programa-movemos-el-echidna-guia-inicio.svg
+Ejemplo_acelerometro.png	software/echidnablocks/programas/programa-movemos-el-echidna-1.svg + software/echidnablocks/programas/programa-movemos-el-echidna-2.svg
+Ejemplo_modelo_imagenes.png	software/learningml/programas/programa-modelo-imagen-1.svg + software/learningml/programas/programa-modelo-imagen-2.svg
+Bloque_LED.png	software/echidnablocks/bloques/bloque-led.svg
+Bloque_pulsador.png	software/echidnablocks/bloques/bloque-pulsador.svg
+Bloque_zumbador.png	software/echidnablocks/bloques/bloque-zumbador.svg
+Bloque_sensor_luz.png	software/echidnablocks/bloques/bloque-sensor-luz.svg
+Bloque_MkMk.png	software/echidnablocks/bloques/bloque-mkmk.svg
+Bloque_temperatura.png	software/echidnablocks/bloques/bloque-temperatura.svg
+Bloque_microfono.png	software/echidnablocks/bloques/bloque-microfono.svg
+Bloque_joystick.png	software/echidnablocks/bloques/bloque-joystick.svg
+Bloque_acelerometro.png	software/echidnablocks/bloques/bloque-acelerometro.svg
+Bloque_LED_RGB_naranja.png		Falta en Rgraficos: LED RGB con el color naranja de Echidna
+Bloque_clasificar_texto.png	software/learningml/bloques/bloque-clasificar-texto.svg
+Bloque_clasificar_imagen.png	software/learningml/bloques/bloque-clasificar-imagen.svg
+Bloque_clasificar_numeros.png	software/learningml/bloques/bloque-clasificar-numeros.svg
