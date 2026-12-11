@@ -1,0 +1,16 @@
+{
+  "name": "rgraficos-scripts",
+  "private": true,
+  "description": "Scripts para generar recursos gráficos de Echidna",
+  "license": "CC-BY-SA-4.0",
+  "type": "module",
+  "scripts": {
+    "exportar-programas": "node exportar-programas.mjs"
+  },
+  "dependencies": {
+    "@electron/asar": "^4.3.4",
+    "@puppeteer/browsers": "^3.3.2",
+    "opentype.js": "^2.0.1",
+    "puppeteer-core": "^26.1.0"
+  }
+}

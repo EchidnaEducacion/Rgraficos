@@ -1,0 +1,416 @@
+#!/usr/bin/env node
+/**
+ * Exporta los programas de EchidnaML (.sb3) como SVG independientes y PNG a 2x.
+ *
+ * Uso (desde scripts/):
+ *   npm install
+ *   npx @puppeteer/browsers install chrome-headless-shell@stable --path ~/.cache/puppeteer
+ *   node exportar-programas.mjs [archivo.sb3 ...]
+ *
+ * Sin argumentos exporta todos los .sb3 de software/echidnablocks/fuentes/ y
+ * software/learningml/fuentes/. Cada programa se guarda en la carpeta padre de
+ * fuentes/ con el nombre del .sb3: fuentes/programa-hola-mundo.sb3 →
+ * programa-hola-mundo.svg y programa-hola-mundo.png.
+ *
+ * Cómo funciona:
+ *  1. Extrae el app.asar de EchidnaML instalado a una carpeta temporal (fuera del
+ *     repositorio) y sirve lml-services/ en local, igual que main/startWebServer.js.
+ *  2. Abre scratch/index.html en Chrome sin pantalla y carga el .sb3 con
+ *     Archivo > Cargar desde tu ordenador.
+ *  3. Copia cada programa (bloque superior del área de bloques) a un SVG propio:
+ *     estilos calculados escritos como atributos, iconos incrustados como data URI,
+ *     texto convertido en trazos con la fuente de --fuente, fondo transparente,
+ *     margen uniforme y escala fija (1 unidad de bloque = 1 px).
+ *  4. Renderiza ese SVG (ya sin el editor) a PNG a 2x.
+ *
+ * Variables de entorno:
+ *   ECHIDNAML_ASAR       Ruta al app.asar (por defecto /opt/EchidnaML/resources/app.asar).
+ *   CHROME_PATH          Ejecutable de Chrome (por defecto, el chrome-headless-shell más
+ *                        reciente de ~/.cache/puppeteer).
+ *   CHROME_DEVEL_SANDBOX Sandbox SUID de Chrome. En Ubuntu 24.04 AppArmor impide el sandbox
+ *                        de chrome-headless-shell; si no está definida y existe el de
+ *                        Chromium del sistema, se usa ese.
+ */
+
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+
+import * as asar from '@electron/asar';
+import { Browser, getInstalledBrowsers } from '@puppeteer/browsers';
+import opentype from 'opentype.js';
+import puppeteer from 'puppeteer-core';
+
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const CARPETAS_FUENTES = ['software/echidnablocks/fuentes', 'software/learningml/fuentes'];
+
+const { values: opciones, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    // Fuente con la que se maquetan los bloques y se convierte el texto en trazos.
+    // Liberation Sans tiene las mismas medidas que Arial (lo que usa el editor en
+    // Windows y en Linux con las fuentes de Microsoft) y licencia libre.
+    fuente: { type: 'string', default: 'Liberation Sans' },
+    margen: { type: 'string', default: '8' }, // en unidades de bloque (= px del SVG)
+    escala: { type: 'string', default: '2' }, // densidad del PNG
+    asar: { type: 'string', default: process.env.ECHIDNAML_ASAR || '/opt/EchidnaML/resources/app.asar' },
+  },
+});
+const MARGEN = Number(opciones.margen);
+const ESCALA_PNG = Number(opciones.escala);
+
+// ---------------------------------------------------------------- preparación
+
+function leerFuente(archivo) {
+  const b = fs.readFileSync(archivo);
+  return opentype.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+}
+
+function archivoDeFuente(familia) {
+  const archivo = execFileSync('fc-match', ['-f', '%{file}', `${familia}:style=Regular`], { encoding: 'utf8' });
+  const real = leerFuente(archivo).getEnglishName('fontFamily');
+  if (real !== familia) throw new Error(`No está instalada la fuente «${familia}» (fc-match devuelve ${archivo})`);
+  return archivo;
+}
+
+function extraerEditor(rutaAsar) {
+  const pkg = JSON.parse(asar.extractFile(rutaAsar, 'package.json').toString());
+  const destino = path.join(os.tmpdir(), `rgraficos-echidnaml-${pkg.version}`);
+  const listo = path.join(destino, '.extraido');
+  if (!fs.existsSync(listo)) {
+    console.log(`Extrayendo ${rutaAsar} (EchidnaML ${pkg.version}) en ${destino}…`);
+    fs.rmSync(destino, { recursive: true, force: true });
+    asar.extractAll(rutaAsar, destino);
+    fs.writeFileSync(listo, '');
+  }
+  return { raiz: path.join(destino, 'lml-services'), version: pkg.version };
+}
+
+const TIPOS = {
+  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.wasm': 'application/wasm', '.ttf': 'font/ttf',
+};
+
+function servir(raiz, extras) {
+  const servidor = http.createServer((pet, res) => {
+    const ruta = decodeURIComponent(new URL(pet.url, 'http://localhost').pathname);
+    let archivo = extras[ruta] ?? path.join(raiz, path.normalize(ruta));
+    if (!archivo.startsWith(raiz) && !Object.values(extras).includes(archivo)) {
+      res.writeHead(403);
+      return res.end();
+    }
+    if (fs.existsSync(archivo) && fs.statSync(archivo).isDirectory()) archivo = path.join(archivo, 'index.html');
+    if (!fs.existsSync(archivo)) {
+      res.writeHead(404);
+      return res.end();
+    }
+    res.writeHead(200, { 'content-type': TIPOS[path.extname(archivo)] || 'application/octet-stream' });
+    fs.createReadStream(archivo).pipe(res);
+  });
+  return new Promise((ok) => servidor.listen(0, '127.0.0.1', () => ok(servidor)));
+}
+
+async function rutaDeChrome() {
+  if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
+  const instalados = await getInstalledBrowsers({ cacheDir: path.join(os.homedir(), '.cache', 'puppeteer') });
+  const shell = instalados
+    .filter((b) => b.browser === Browser.CHROMEHEADLESSSHELL)
+    .sort((a, b) => b.buildId.localeCompare(a.buildId, undefined, { numeric: true }))[0];
+  if (!shell) {
+    throw new Error('Falta chrome-headless-shell: npx @puppeteer/browsers install chrome-headless-shell@stable --path ~/.cache/puppeteer');
+  }
+  return shell.executablePath;
+}
+
+function prepararSandbox() {
+  if (process.env.CHROME_DEVEL_SANDBOX) return;
+  for (const s of ['/usr/lib/chromium/chrome-sandbox', '/opt/google/chrome/chrome-sandbox']) {
+    if (fs.existsSync(s)) {
+      process.env.CHROME_DEVEL_SANDBOX = s;
+      return;
+    }
+  }
+}
+
+function listarSb3() {
+  if (positionals.length) return positionals.map((p) => path.resolve(p));
+  return CARPETAS_FUENTES.flatMap((c) => {
+    const dir = path.join(REPO, c);
+    if (!fs.existsSync(dir)) return [];
+    return fs.readdirSync(dir).filter((f) => f.endsWith('.sb3')).sort().map((f) => path.join(dir, f));
+  });
+}
+
+// ---------------------------------------------------------------- en el editor
+
+const pausa = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+async function cargarSb3(pagina, sb3) {
+  const archivo = await pagina.waitForSelector('xpath/.//span[normalize-space()="Archivo"]');
+  const caja = await archivo.boundingBox();
+  await pagina.mouse.click(caja.x + caja.width / 2, caja.y + caja.height / 2);
+  const cargar = await pagina.waitForSelector(
+    'xpath/.//*[contains(@class,"menu_menu-item")][normalize-space()="Cargar desde tu ordenador"]',
+  );
+  const [selector] = await Promise.all([pagina.waitForFileChooser(), cargar.evaluate((e) => e.click())]);
+  await selector.accept([sb3]);
+  // Esperar a que el título pase a ser el nombre del archivo y los bloques dejen de cambiar.
+  const titulo = path.basename(sb3, '.sb3');
+  let anterior = -1;
+  for (let i = 0; i < 50; i++) {
+    await pausa(300);
+    const [bloques, actual] = await pagina.evaluate(() => [
+      document.querySelectorAll('.blocklyWorkspace > .blocklyBlockCanvas [data-id]').length,
+      document.querySelector('[class*=project-title-input]')?.value,
+    ]);
+    if (actual === titulo && bloques > 0 && bloques === anterior) return;
+    anterior = bloques;
+  }
+  throw new Error(`No se cargó ${sb3}`);
+}
+
+/**
+ * Se ejecuta en la página: devuelve un SVG por programa, con los estilos ya
+ * escritos como atributos y el texto como lista de glifos con su posición.
+ */
+function copiarProgramas(margen) {
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const XLINK = 'http://www.w3.org/1999/xlink';
+  // Propiedades que se copian como atributos, con su valor por defecto (que se omite).
+  const PROPIEDADES = {
+    fill: 'rgb(0, 0, 0)', 'fill-opacity': '1', 'fill-rule': 'nonzero', stroke: 'none',
+    'stroke-width': '1px', 'stroke-opacity': '1', 'stroke-linecap': 'butt',
+    'stroke-linejoin': 'miter', 'stroke-dasharray': 'none', opacity: '1',
+  };
+  const lienzo = document.querySelector('.blocklyWorkspace > .blocklyBlockCanvas');
+  const programas = [];
+
+  // Distancia de la línea base a la parte superior de la caja de un carácter,
+  // medida con un texto de prueba con la misma letra y la línea base normal.
+  const ascensos = new Map();
+  const ascenso = (estilo) => {
+    const clave = `${estilo.fontFamily}|${estilo.fontSize}|${estilo.fontWeight}`;
+    if (!ascensos.has(clave)) {
+      const prueba = document.createElementNS(SVGNS, 'text');
+      prueba.setAttribute('y', '100');
+      prueba.style.font = `${estilo.fontWeight} ${estilo.fontSize} ${estilo.fontFamily}`;
+      prueba.textContent = 'x';
+      lienzo.append(prueba);
+      ascensos.set(clave, 100 - prueba.getExtentOfChar(0).y);
+      prueba.remove();
+    }
+    return ascensos.get(clave);
+  };
+
+  for (const original of lienzo.children) {
+    if (!original.matches('g[data-id]')) continue;
+    const copia = original.cloneNode(true);
+    copia.removeAttribute('transform');
+    const textos = [];
+
+    // Recorre original y copia a la vez para leer los estilos calculados.
+    const recorrer = (o, c) => {
+      const estilo = getComputedStyle(o);
+      if (estilo.display === 'none' || estilo.visibility === 'hidden') {
+        c.remove();
+        return;
+      }
+      if (o instanceof SVGTextElement) {
+        const matriz = o.parentNode.getCTM().inverse().multiply(o.getCTM());
+        const glifos = [];
+        const cadena = o.textContent;
+        for (let i = 0; i < o.getNumberOfChars(); i++) {
+          if (!cadena[i].trim()) continue;
+          // getStartPositionOfChar no incluye el desplazamiento de dominant-baseline
+          // («middle» en los bloques): la línea base se saca de la caja del carácter.
+          const p = o.getStartPositionOfChar(i);
+          const caja = o.getExtentOfChar(i);
+          glifos.push({ c: cadena[i], x: p.x, y: caja.y + ascenso(estilo) });
+        }
+        textos.push({
+          id: textos.length, glifos, tamano: parseFloat(estilo.fontSize), relleno: estilo.fill,
+          opacidad: estilo.fillOpacity, matriz: [matriz.a, matriz.b, matriz.c, matriz.d, matriz.e, matriz.f],
+        });
+        const marca = document.createElementNS(SVGNS, 'g');
+        marca.setAttribute('data-texto', String(textos.length - 1));
+        c.replaceWith(marca);
+        return;
+      }
+      if (!(o instanceof SVGGElement || o instanceof SVGImageElement)) {
+        for (const [p, porDefecto] of Object.entries(PROPIEDADES)) {
+          const v = estilo.getPropertyValue(p);
+          if (v && v !== porDefecto) c.setAttribute(p, v);
+          else c.removeAttribute(p);
+        }
+        if (!c.hasAttribute('stroke')) c.removeAttribute('stroke-width');
+      } else if (estilo.opacity !== '1') {
+        c.setAttribute('opacity', estilo.opacity);
+      }
+      for (const a of [...c.attributes]) {
+        if (a.name === 'class' || a.name === 'style' || a.name.startsWith('data-')) c.removeAttribute(a.name);
+      }
+      if (o instanceof SVGImageElement) {
+        const href = (o.getAttributeNS(XLINK, 'href') || o.getAttribute('href') || '').trim();
+        c.removeAttribute('href');
+        c.setAttributeNS(XLINK, 'xlink:href', new URL(href, location.href).href);
+      }
+      recorrerHijos(o, c);
+    };
+    // Los hijos de la copia cambian al recorrer: emparejarlos antes.
+    const recorrerHijos = (o, c) => {
+      const hijos = [...c.children];
+      [...o.children].forEach((h, i) => recorrer(h, hijos[i]));
+    };
+    recorrerHijos(original, copia);
+
+    const caja = original.getBBox();
+    const x = caja.x - margen;
+    const y = caja.y - margen;
+    const ancho = caja.width + 2 * margen;
+    const alto = caja.height + 2 * margen;
+    programas.push({
+      id: original.getAttribute('data-id'),
+      textos,
+      caja: [x, y, ancho, alto],
+      contenido: copia.innerHTML,
+    });
+  }
+  return programas;
+}
+
+// ---------------------------------------------------------------- composición
+
+const redondear = (n) => Math.round(n * 100) / 100;
+
+// Path.toPathData() de opentype.js 2.0 a veces junta dos números («17.590 17.59»):
+// se serializa aquí, separando siempre las coordenadas.
+function datosDeTrazado(trazo) {
+  const n = (v) => String(redondear(v));
+  return trazo.commands.map((c) => {
+    switch (c.type) {
+      case 'M': case 'L': return `${c.type}${n(c.x)} ${n(c.y)}`;
+      case 'Q': return `Q${n(c.x1)} ${n(c.y1)} ${n(c.x)} ${n(c.y)}`;
+      case 'C': return `C${n(c.x1)} ${n(c.y1)} ${n(c.x2)} ${n(c.y2)} ${n(c.x)} ${n(c.y)}`;
+      case 'Z': return 'Z';
+      default: throw new Error(`Orden de trazado desconocida: ${c.type}`);
+    }
+  }).join('');
+}
+
+function glifosATrazo(fuente, texto) {
+  const [a, b, c, d, e, f] = texto.matriz;
+  const partes = texto.glifos.map((g) => datosDeTrazado(fuente.getPath(g.c, g.x, g.y, texto.tamano, { kerning: false })));
+  const transformacion = a === 1 && b === 0 && c === 0 && d === 1
+    ? (e || f ? ` transform="translate(${redondear(e)},${redondear(f)})"` : '')
+    : ` transform="matrix(${[a, b, c, d, e, f].map(redondear).join(',')})"`;
+  const opacidad = texto.opacidad !== '1' ? ` fill-opacity="${texto.opacidad}"` : '';
+  return `<path fill="${texto.relleno}"${opacidad}${transformacion} d="${partes.join('')}"/>`;
+}
+
+async function incrustarImagenes(svg, cache) {
+  const enlaces = [...new Set([...svg.matchAll(/xlink:href="(http[^"]+)"/g)].map((m) => m[1]))];
+  for (const url of enlaces) {
+    if (!cache.has(url)) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`No se pudo leer ${url}`);
+      const tipo = res.headers.get('content-type') || 'application/octet-stream';
+      cache.set(url, `data:${tipo};base64,${Buffer.from(await res.arrayBuffer()).toString('base64')}`);
+    }
+    svg = svg.split(`xlink:href="${url}"`).join(`xlink:href="${cache.get(url)}"`);
+  }
+  return svg;
+}
+
+function componerSvg(programa, fuente) {
+  const [x, y, ancho, alto] = programa.caja.map(redondear);
+  let contenido = programa.contenido;
+  for (const t of programa.textos) {
+    contenido = contenido.replace(new RegExp(`<g data-texto="${t.id}"(?:/>|></g>)`), glifosATrazo(fuente, t));
+  }
+  contenido = contenido
+    .replace(/rgb\((\d+), (\d+), (\d+)\)/g, (_, r, g, b) => '#' + [r, g, b].map((n) => Number(n).toString(16).padStart(2, '0')).join(''))
+    .replace(/="(-?[\d.]+)px"/g, '="$1"')
+    .replace(/ transform="translate\(([^)]*)\) ?"/g, ' transform="translate($1)"');
+  return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ' +
+    `width="${ancho}" height="${alto}" viewBox="${x} ${y} ${ancho} ${alto}">\n${contenido}\n</svg>\n`;
+}
+
+async function svgAPng(navegador, svg, png) {
+  const pagina = await navegador.newPage();
+  const [, , ancho, alto] = svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);
+  await pagina.setViewport({ width: Math.ceil(ancho), height: Math.ceil(alto), deviceScaleFactor: ESCALA_PNG });
+  await pagina.setContent(
+    '<style>html,body{margin:0;background:transparent}img{display:block}</style>' +
+      `<img src="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}">`,
+  );
+  await pagina.waitForFunction(() => document.querySelector('img').complete);
+  await pagina.screenshot({ path: png, omitBackground: true, clip: { x: 0, y: 0, width: ancho, height: alto } });
+  await pagina.close();
+}
+
+// ---------------------------------------------------------------- principal
+
+async function main() {
+  const archivos = listarSb3();
+  if (!archivos.length) throw new Error('No hay .sb3 que exportar');
+
+  const archivoFuente = archivoDeFuente(opciones.fuente);
+  const fuente = leerFuente(archivoFuente);
+  const { raiz, version } = extraerEditor(opciones.asar);
+  const servidor = await servir(raiz, { '/__rgraficos/fuente.ttf': archivoFuente });
+  const base = `http://127.0.0.1:${servidor.address().port}`;
+
+  prepararSandbox();
+  const navegador = await puppeteer.launch({
+    executablePath: await rutaDeChrome(),
+    headless: 'shell',
+    // El escenario de Scratch necesita WebGL: en Chrome sin pantalla, por software.
+    args: ['--lang=es', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+  });
+  const cache = new Map();
+  try {
+    for (const sb3 of archivos) {
+      const pagina = await navegador.newPage();
+      await pagina.setViewport({ width: 1400, height: 900 });
+      // La fuente se fija antes de que el editor mida los textos de los bloques.
+      await pagina.evaluateOnNewDocument(() => {
+        document.addEventListener('DOMContentLoaded', () => {
+          const s = document.createElement('style');
+          s.textContent = '@font-face{font-family:RgraficosBloques;src:url(/__rgraficos/fuente.ttf)}' +
+            '.blocklyText,.blocklyHtmlInput{font-family:RgraficosBloques!important}';
+          document.head.append(s);
+        });
+      });
+      await pagina.goto(`${base}/scratch/index.html`, { waitUntil: 'networkidle0', timeout: 120000 });
+      await pagina.evaluate(() => document.fonts.load('16px RgraficosBloques'));
+      await cargarSb3(pagina, sb3);
+
+      const programas = await pagina.evaluate(copiarProgramas, MARGEN);
+      const nombre = path.basename(sb3, '.sb3');
+      const salida = path.dirname(path.dirname(sb3));
+      if (programas.length > 1) {
+        console.warn(`⚠ ${nombre}.sb3 tiene ${programas.length} programas: se numeran -1, -2… (revisa los nombres)`);
+      }
+      for (const [i, programa] of programas.entries()) {
+        const base = programas.length > 1 ? `${nombre}-${i + 1}` : nombre;
+        const svg = await incrustarImagenes(componerSvg(programa, fuente), cache);
+        fs.writeFileSync(path.join(salida, `${base}.svg`), svg);
+        await svgAPng(navegador, svg, path.join(salida, `${base}.png`));
+        console.log(`✓ ${path.relative(REPO, path.join(salida, base))}.svg y .png (EchidnaML ${version})`);
+      }
+      await pagina.close();
+    }
+  } finally {
+    await navegador.close();
+    servidor.close();
+  }
+}
+
+main().catch((e) => {
+  console.error(e.message);
+  process.exit(1);
+});
