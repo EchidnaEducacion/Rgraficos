@@ -406,6 +406,11 @@ function componerSvg(programa, fuente) {
   for (const t of programa.textos) {
     contenido = contenido.replace(new RegExp(`<g data-texto="${t.id}"(?:/>|></g>)`), glifosATrazo(fuente, t));
   }
+  // Grupos vacíos que deja el editor (p. ej., el ancla del comentario de un bloque).
+  for (let antes = ''; antes !== contenido;) {
+    antes = contenido;
+    contenido = contenido.replace(/<g(?: [^>]*)?(?:\/>|><\/g>)/g, '');
+  }
   contenido = contenido
     .replace(/rgb\((\d+), (\d+), (\d+)\)/g, (_, r, g, b) => '#' + [r, g, b].map((n) => Number(n).toString(16).padStart(2, '0')).join(''))
     .replace(/="(-?[\d.]+)px"/g, '="$1"')
