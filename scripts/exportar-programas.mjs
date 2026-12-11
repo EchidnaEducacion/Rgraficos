@@ -52,9 +52,11 @@ const { values: opciones, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     // Fuente con la que se maquetan los bloques y se convierte el texto en trazos.
-    // Liberation Sans tiene las mismas medidas que Arial (lo que usa el editor en
-    // Windows y en Linux con las fuentes de Microsoft) y licencia libre.
-    fuente: { type: 'string', default: 'Liberation Sans' },
+    // EchidnaML no trae fuente para los bloques: usa la de scratch-blocks
+    // ("Helvetica Neue", Helvetica, sans-serif), que en Windows y en Linux con las
+    // fuentes de Microsoft (ttf-mscorefonts-installer) acaba siendo Arial.
+    // Liberation Sans tiene las mismas medidas, por si no está Arial.
+    fuente: { type: 'string', default: 'Arial' },
     margen: { type: 'string', default: '8' }, // en unidades de bloque (= px del SVG)
     escala: { type: 'string', default: '2' }, // densidad del PNG
     asar: { type: 'string', default: process.env.ECHIDNAML_ASAR || '/opt/EchidnaML/resources/app.asar' },
