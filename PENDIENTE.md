@@ -24,14 +24,10 @@ Recursos gráficos que quedan por rehacer y subir a este repositorio. Los nombre
   - [x] Script de exportación: `scripts/exportar-programas.mjs`
   - [x] Escala (1 unidad de bloque = 1 px), colores e iconos de EchidnaML 1.6.2 y letra Arial
   - [x] `programa-hola-mundo`
-  - [x] Ejemplos de EchidnaML comunes al manual (18 programas, 27 imágenes) y `programa-modelo-numeros`
-    de LearningML
-  - [ ] Pendientes de que se carguen los `.sb3` buenos (los que había no coinciden con los ejemplos de
-    EchidnaML 1.6.2 y se han descartado):
-    - `programa-modelo-imagen` (LearningML)
-    - `programa-modelo-texto` (LearningML)
+  - [x] Ejemplos de EchidnaML comunes al manual (18 programas, 27 imágenes)
   - [ ] Variantes de la guía de inicio de Telesketch y Movemos el echidna, con el sufijo `-guia-inicio`
-  - [ ] Resto de programas de LearningML en `software/learningml/programas/`
+  - [x] Programas de LearningML en `software/learningml/programas/`: modelos de textos, imágenes y
+    números (ver su [README](software/learningml/README.md))
   - Opcional: cambiar el icono del echidna (PNG de 267 px) por el SVG del repositorio, si hacen falta
     imágenes muy grandes (carteles) o archivos más ligeros
 - [x] **Imagen de los 5 erizos**

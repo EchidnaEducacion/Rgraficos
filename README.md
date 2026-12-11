@@ -34,7 +34,7 @@ software/
   echidnablocks/        Capturas del entorno, bloques y programas de ejemplo (ver su README)
     programas/          Programas de ejemplo generados desde los .sb3 de programas/fuentes/
     bloques/            Bloques sueltos generados desde bloques/fuentes/bloques-placa.sb3
-  learningml/           Capturas de las fases, entrenamiento y prueba de modelos
+  learningml/           Capturas de las fases, entrenamiento y prueba de modelos (ver su README)
     programas/          Programas con bloques de LearningML, igual que en echidnablocks/
   arduino-ide/          Capturas del IDE de Arduino
 proyectos/              Portadas y animaciones de proyectos y actividades

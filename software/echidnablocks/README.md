@@ -25,8 +25,7 @@ En los bloques sueltos, cada bloque lleva en el `.sb3` un **comentario de Scratc
 `bloques/fuentes/bloques-placa.sb3` en EchidnaML, arrastrar el bloque, ponerle el comentario con
 el nombre, guardar y volver a generar las imágenes.
 
-Los programas con bloques de LearningML están en
-[`../learningml/programas/`](../learningml/programas/).
+Los programas con bloques de LearningML están en [`../learningml/`](../learningml/README.md).
 
 ## Programas
 
