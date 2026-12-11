@@ -1,0 +1,42 @@
+# Sustituciones en EchidnaEducacion.github.io (subpáginas de echidna.es/ecosistema/echidnablack2/).
+# Columnas (separadas por tabuladores): imagen antigua (ruta en el repositorio), imagen de Rgraficos y nota.
+# Con ruta, solo se cambian esa imagen y los .md de su carpeta (los mismos nombres se repiten en
+# herramientas/placas-anteriores/, que no se toca). La imagen nueva conserva el nombre de Rgraficos.
+antigua	nueva	nota
+web/src/content/hardware/es/echidnablack2/acelerometro/bloque-acelerometro.png	software/echidnablocks/bloques/bloque-acelerometro.svg
+web/src/content/hardware/es/echidnablack2/acelerometro/programa-movemos-echidna.png	software/echidnablocks/programas/programa-movemos-el-echidna.svg
+web/src/content/hardware/es/echidnablack2/audio/bloque-zumbador.png	software/echidnablocks/bloques/bloque-zumbador.svg
+web/src/content/hardware/es/echidnablack2/audio/programa-timbre.png	software/echidnablocks/programas/programa-pulsador-sonido.svg
+web/src/content/hardware/es/echidnablack2/complementos/infrarrojos-distancia/bloque-leer-entrada-analogica.png	software/echidnablocks/bloques/bloque-entrada-analogica.svg	El pin cambia: A2 en la captura, A0 en Rgraficos
+web/src/content/hardware/es/echidnablack2/complementos/infrarrojos-distancia/programa-asistencia-estacionamiento.png	software/echidnablocks/programas/programa-sensor-ir-parking-2.svg
+web/src/content/hardware/es/echidnablack2/complementos/infrarrojos-distancia/programa-lectura-infrarrojos.png	software/echidnablocks/programas/programa-sensor-ir-parking-1.svg
+web/src/content/hardware/es/echidnablack2/complementos/sensor-humedad/programa-monitorizacion-riego.png	software/echidnablocks/programas/programa-humedad-monitorizacion.svg
+web/src/content/hardware/es/echidnablack2/complementos/servomotor-continuo/bloque-servo-continuo.png	software/echidnablocks/bloques/bloque-servo-continuo.svg
+web/src/content/hardware/es/echidnablack2/complementos/servomotor-continuo/programa-servo-continuo-pulsadores.png	software/echidnablocks/programas/programa-servo-continuo.svg
+web/src/content/hardware/es/echidnablack2/complementos/servomotor-posicion/bloque-servo.png	software/echidnablocks/bloques/bloque-servo.svg
+web/src/content/hardware/es/echidnablack2/complementos/servomotor-posicion/programa-servo-joystick.png	software/echidnablocks/programas/programa-servo-joystick.svg
+web/src/content/hardware/es/echidnablack2/conexiones-mkmk/bloque-leer-mkmk.png	software/echidnablocks/bloques/bloque-mkmk.svg	El bloque cambia: «leer MK MK» pasa a «¿MkMk A0 activado?», como en EchidnaML 1.6.2
+web/src/content/hardware/es/echidnablack2/conexiones-mkmk/programa-piano.png	software/echidnablocks/programas/programa-mkmk-piano-1.svg	El bloque cambia: «leer MK MK» pasa a «¿MkMk A0 activado?», como en EchidnaML 1.6.2
+web/src/content/hardware/es/echidnablack2/conexiones-mkmk/programa-ajustar-sensibilidad.png	software/echidnablocks/programas/programa-mkmk-piano-2.svg
+web/src/content/hardware/es/echidnablack2/joystick/bloque-joystick.png	software/echidnablocks/bloques/bloque-joystick.svg
+web/src/content/hardware/es/echidnablack2/joystick/programa-pintamos-inicio.png	software/echidnablocks/programas/programa-telesketch-objeto1-1.svg
+web/src/content/hardware/es/echidnablack2/joystick/programa-pintamos.png	software/echidnablocks/programas/programa-telesketch-objeto1-2.svg
+web/src/content/hardware/es/echidnablack2/led-rgb/bloque-led-rgb.png	software/echidnablocks/bloques/bloque-led-rgb.svg
+web/src/content/hardware/es/echidnablack2/led-rgb/bloque-led-rgb-naranja.png		Falta en Rgraficos: LED RGB con el color naranja de Echidna
+web/src/content/hardware/es/echidnablack2/led-rgb/programa-termometro-colores.png	software/echidnablocks/programas/programa-termometro-rgb.svg
+web/src/content/hardware/es/echidnablack2/led-rgb/programa-todos-los-colores.png	software/echidnablocks/programas/programa-rgb-anidado.svg
+web/src/content/hardware/es/echidnablack2/leds/bloque-led.png	software/echidnablocks/bloques/bloque-led.svg
+web/src/content/hardware/es/echidnablack2/leds/bloque-led-verde.png	software/echidnablocks/bloques/bloque-led-verde-brillo.svg
+web/src/content/hardware/es/echidnablack2/leds/programa-fundido.png	software/echidnablocks/programas/programa-fade.svg
+web/src/content/hardware/es/echidnablack2/leds/programa-semaforo.png	software/echidnablocks/programas/programa-semaforo.svg
+web/src/content/hardware/es/echidnablack2/microfono/bloque-microfono.png	software/echidnablocks/bloques/bloque-microfono.svg
+web/src/content/hardware/es/echidnablack2/microfono/programa-vumetro.png	software/echidnablocks/programas/programa-vumetro.svg
+web/src/content/hardware/es/echidnablack2/microfono/programa-vumetro-media.png	software/echidnablocks/programas/programa-vumetro-media-sonido.svg
+web/src/content/hardware/es/echidnablack2/pulsadores/bloque-pulsador.png	software/echidnablocks/bloques/bloque-pulsador.svg
+web/src/content/hardware/es/echidnablack2/pulsadores/programa-dos-pulsadores.png	software/echidnablocks/programas/programa-encender-apagar-led.svg
+web/src/content/hardware/es/echidnablack2/pulsadores/programa-pulsador-memoria.png	software/echidnablocks/programas/programa-pulsador-memoria.svg
+web/src/content/hardware/es/echidnablack2/sensor-luz-ldr/bloque-sensor-luz.png	software/echidnablocks/bloques/bloque-sensor-luz.svg
+web/src/content/hardware/es/echidnablack2/sensor-luz-ldr/programa-interruptor-crepuscular.png	software/echidnablocks/programas/programa-sensor-luz.svg
+web/src/content/hardware/es/echidnablack2/sensor-temperatura/bloque-temperatura.png	software/echidnablocks/bloques/bloque-temperatura.svg
+web/src/content/hardware/es/echidnablack2/sensor-temperatura/programa-echidna-temperatura.png	software/echidnablocks/programas/programa-dice-temperatura.svg	El texto cambia: «Hola, ahora hace…» pasa a «Hola, hace…», como en el ejemplo de EchidnaML
+web/src/content/paginas/es/ecosistema/echidnaml/empezar-echidnablocks/programa-hola-mundo.png	software/echidnablocks/programas/programa-hola-mundo.svg	Fuera de echidnablack2: página Empezar con EchidnaBlocks

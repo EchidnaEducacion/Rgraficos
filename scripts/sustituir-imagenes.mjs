@@ -6,6 +6,9 @@
  * Uso (desde scripts/):
  *   node sustituir-imagenes.mjs ../sustituciones/guia-inicio.tsv ../../GuiaInicioEchidnaML [--prueba]
  *
+ * La imagen antigua puede ser un nombre (todas sus copias, referencias …/assets/images/nombre)
+ * o una ruta en el repositorio (solo esa imagen y los .md de su carpeta).
+ *
  * Para cada fila con una sola imagen nueva:
  *  1. Copia la imagen de Rgraficos a cada carpeta del repositorio donde está la antigua
  *     (en la guía, docs/assets/images/ y slides/assets/images/).
@@ -75,9 +78,20 @@ const aMano = [];
 const cambiados = new Set();
 
 for (const { antigua, nuevas, nota } of filas) {
-  const copias = archivos.filter((f) => path.basename(f) === antigua);
-  const nombrada = (t) => new RegExp(`(?<![\\w.-])${escapar(antigua)}(?![\\w.-])`).test(t);
-  const usos = [...textos].filter(([, t]) => nombrada(t)).map(([f]) => f);
+  // Con ruta (web/…/leds/bloque-led.png) solo cuenta esa imagen, y sus referencias son las de
+  // los archivos de su carpeta (./bloque-led.png) o las que nombran carpeta/imagen desde otra.
+  // Sin ruta (Bloque_LED.png), todas las copias con ese nombre y sus referencias assets/images/.
+  const conRuta = antigua.includes('/');
+  const nombre = path.basename(antigua);
+  const copias = conRuta
+    ? archivos.filter((f) => f === path.join(repo, antigua))
+    : archivos.filter((f) => path.basename(f) === nombre);
+  const carpeta = conRuta ? path.join(repo, path.dirname(antigua)) : null;
+  const aqui = (f) => !conRuta || path.dirname(f) === carpeta;
+  const nombrada = (t, f) => aqui(f)
+    ? new RegExp(`(?<![\\w.-])${escapar(nombre)}(?![\\w.-])`).test(t)
+    : t.includes(`${path.basename(carpeta)}/${nombre}`);
+  const usos = [...textos].filter(([f, t]) => nombrada(t, f)).map(([f]) => f);
   if (nuevas.length !== 1) {
     aMano.push({ antigua, nuevas, nota, usos });
     continue;
@@ -89,13 +103,18 @@ for (const { antigua, nuevas, nota } of filas) {
     console.log(`· ${antigua}: no está en el repositorio`);
     continue;
   }
-  // Solo se cambian referencias que apuntan a una carpeta assets/images/ (las de las páginas).
-  const patron = new RegExp(`(assets/images/)${escapar(antigua)}(?![\\w.-])`, 'g');
+  // Sin ruta, solo se cambian referencias que apuntan a una carpeta assets/images/ (las de las
+  // páginas); con ruta, las de los .md de su carpeta.
+  const patron = conRuta
+    ? new RegExp(`((?:^|[(\\s"'])(?:\\./)?)${escapar(nombre)}(?![\\w.-])`, 'gm')
+    : new RegExp(`(assets/images/)${escapar(nombre)}(?![\\w.-])`, 'g');
   let n = 0;
   for (const f of usos) {
     if (!f.endsWith('.md')) continue;
     const t = textos.get(f);
-    const nuevo = t.replace(patron, (_, carpeta) => (n++, `${carpeta}${nueva}`));
+    const nuevo = aqui(f)
+      ? t.replace(patron, (_, antes) => (n++, `${antes}${nueva}`))
+      : t.replaceAll(`${path.basename(carpeta)}/${nombre}`, () => (n++, `${path.basename(carpeta)}/${nueva}`));
     if (nuevo !== t) {
       textos.set(f, nuevo);
       cambiados.add(f);
@@ -105,7 +124,7 @@ for (const { antigua, nuevas, nota } of filas) {
     const destino = path.join(path.dirname(copia), nueva);
     if (!opciones.prueba) fs.copyFileSync(origen, destino);
   }
-  const restantes = [...textos].filter(([, t]) => nombrada(t)).map(([f]) => rel(f));
+  const restantes = [...textos].filter(([f, t]) => nombrada(t, f)).map(([f]) => rel(f));
   if (restantes.length) {
     console.log(`⚠ ${antigua} → ${nueva}: ${n} referencias cambiadas, pero sigue nombrada en ${restantes.join(', ')}; no se borra`);
   } else {
@@ -114,7 +133,7 @@ for (const { antigua, nuevas, nota } of filas) {
     console.log(`✓ ${antigua} → ${nueva}: ${n} referencias, en ${copias.map((c) => rel(path.dirname(c))).join(' y ')}`);
   }
   if (nota) console.log(`    nota: ${nota}`);
-  const enNotas = [...sinConfirmar].filter(([, t]) => nombrada(t)).map(([f]) => rel(f));
+  const enNotas = [...sinConfirmar].filter(([f, t]) => nombrada(t, f)).map(([f]) => rel(f));
   if (enNotas.length) console.log(`    también la nombran (sin confirmar, no se tocan): ${enNotas.join(', ')}`);
 }
 
