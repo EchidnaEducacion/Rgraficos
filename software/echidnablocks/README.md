@@ -72,6 +72,8 @@ sustituyen a las capturas `Bloque_*.png`.
 | encender pin digital D4 | [`bloque-salida-digital`](bloques/bloque-salida-digital.svg) |
 | LED RGB | [`bloque-led-rgb`](bloques/bloque-led-rgb.svg) |
 | LED RGB con el naranja de Echidna (R 254, G 109, B 4) | [`bloque-led-rgb-naranja`](bloques/bloque-led-rgb-naranja.svg) |
+| LED RGB en blanco (R 255, G 255, B 255) | [`bloque-led-rgb-blanco`](bloques/bloque-led-rgb-blanco.svg) |
+| LED RGB apagado (R 0, G 0, B 0) | [`bloque-led-rgb-apagado`](bloques/bloque-led-rgb-apagado.svg) |
 | brillo del LED verde | [`bloque-led-verde-brillo`](bloques/bloque-led-verde-brillo.svg) |
 | encender zumbador | [`bloque-zumbador`](bloques/bloque-zumbador.svg) |
 | servo al ángulo | [`bloque-servo`](bloques/bloque-servo.svg) |
