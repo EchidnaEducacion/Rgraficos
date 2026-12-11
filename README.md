@@ -31,8 +31,10 @@ hardware/
   fritzing/             Componentes de Fritzing (.fzpz) de las placas y complementos
 software/
   echidnaml/            Diagramas y capturas generales (puesta en marcha, descarga, conexión)
-  echidnablocks/        Capturas del entorno, bloques y programas de ejemplo
+  echidnablocks/        Capturas del entorno, bloques y programas de ejemplo (ver su README)
+    programas/          Programas de ejemplo generados desde los .sb3 de programas/fuentes/
   learningml/           Capturas de las fases, entrenamiento y prueba de modelos
+    programas/          Programas con bloques de LearningML, igual que en echidnablocks/
   arduino-ide/          Capturas del IDE de Arduino
 proyectos/              Portadas y animaciones de proyectos y actividades
 identidad/              Manual de identidad corporativa (PDF) y su editable
@@ -133,9 +135,11 @@ capturas de pantalla**: se generan desde los `.sb3` con `scripts/exportar-progra
 script abre el editor de bloques de EchidnaML instalado en un Chrome sin pantalla, carga cada
 `.sb3` y exporta cada programa como SVG independiente y como PNG a 2x.
 
-- Los `.sb3` van en `fuentes/` con el nombre de la imagen: `software/echidnablocks/fuentes/programa-hola-mundo.sb3`
-  genera `software/echidnablocks/programa-hola-mundo.svg` y `.png`. Los de LearningML, en
-  `software/learningml/fuentes/`.
+- Los programas van en una carpeta `programas/` y sus `.sb3` en `programas/fuentes/`, con el nombre
+  de la imagen: `software/echidnablocks/programas/fuentes/programa-hola-mundo.sb3` genera
+  `software/echidnablocks/programas/programa-hola-mundo.svg` y `.png`. Los que usan bloques de
+  LearningML, en `software/learningml/programas/`. La lista de programas está en el
+  [README de echidnablocks](software/echidnablocks/README.md).
 - **Escala**: todos a la misma, 1 unidad de bloque = 1 px. Si en algún sitio se necesitan más
   grandes, se amplían allí (el SVG no pierde calidad) y en la misma proporción para todos, para que
   el texto de los bloques tenga siempre el mismo tamaño. El PNG aguanta hasta el doble; para más,
@@ -148,8 +152,9 @@ script abre el editor de bloques de EchidnaML instalado en un Chrome sin pantall
 - **SVG independiente**: estilos como atributos, iconos incrustados, fondo transparente y margen de
   8 px. El icono del echidna es un PNG de 267 px, como en la extensión de EchidnaML: se ve bien hasta
   unas 8 veces su tamaño.
-- Si un `.sb3` tiene varios programas, se numeran `-1`, `-2`…: hay que renombrarlos a mano. Solo se
-  exportan los programas del objeto que queda seleccionado al abrir el `.sb3`.
+- **Una imagen por hilo** (cada bloque de inicio con sus bloques). Si un objeto tiene varios hilos,
+  se numeran en orden de lectura en el editor (de arriba abajo y de izquierda a derecha): `-1`,
+  `-2`… Si hay programas en varios objetos, se añade el nombre del objeto: `-escenario`, `-objeto1`…
 
 ### Cómo regenerar las imágenes
 
@@ -166,8 +171,8 @@ npx @puppeteer/browsers install chrome-headless-shell@stable --path ~/.cache/pup
 Después, desde `scripts/`:
 
 ```bash
-node exportar-programas.mjs                                                     # todos los .sb3 de fuentes/
-node exportar-programas.mjs ../software/echidnablocks/fuentes/programa-semaforo.sb3  # solo uno
+node exportar-programas.mjs                                                               # todos
+node exportar-programas.mjs ../software/echidnablocks/programas/fuentes/programa-semaforo.sb3  # solo uno
 ```
 
 El editor se extrae del `app.asar` a una carpeta temporal (`/tmp/rgraficos-echidnaml-<versión>`),
