@@ -7,12 +7,14 @@
  *   npx @puppeteer/browsers install chrome-headless-shell@stable --path ~/.cache/puppeteer
  *   node exportar-programas.mjs [archivo.sb3 ...]
  *
- * Sin argumentos exporta todos los .sb3 de software/echidnablocks/programas/fuentes/ y
- * software/learningml/programas/fuentes/. Cada hilo (bloque superior) se guarda en la carpeta
+ * Sin argumentos exporta todos los .sb3 de software/{echidnablocks,learningml}/
+ * {programas,bloques}/fuentes/. Cada hilo (bloque superior) se guarda en la carpeta
  * padre de fuentes/ con el nombre del .sb3: fuentes/programa-hola-mundo.sb3 →
  * programa-hola-mundo.svg y programa-hola-mundo.png. Si hay programas en varios
  * objetos se añade el del objeto (-escenario, -objeto1…) y si un objeto tiene varios
- * hilos se numeran en orden de lectura (-1, -2…).
+ * hilos se numeran en orden de lectura (-1, -2…). Si el bloque de arriba de un hilo
+ * tiene un comentario de Scratch con solo un nombre (bloque-led, programa-…), la
+ * imagen se llama así: es lo que se usa para los bloques sueltos.
  *
  * Cómo funciona:
  *  1. Extrae el app.asar de EchidnaML instalado a una carpeta temporal (fuera del
@@ -44,11 +46,32 @@ import { parseArgs } from 'node:util';
 
 import * as asar from '@electron/asar';
 import { Browser, getInstalledBrowsers } from '@puppeteer/browsers';
+import JSZip from 'jszip';
 import opentype from 'opentype.js';
 import puppeteer from 'puppeteer-core';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const CARPETAS_FUENTES = ['software/echidnablocks/programas/fuentes', 'software/learningml/programas/fuentes'];
+const CARPETAS_FUENTES = ['echidnablocks', 'learningml'].flatMap((s) =>
+  ['programas', 'bloques'].map((t) => `software/${s}/${t}/fuentes`));
+
+// Un comentario de Scratch con solo esto, pegado al bloque de arriba de un hilo, da nombre a su imagen.
+const NOMBRE_EN_COMENTARIO = /^(bloque|programa)-[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** Nombres que dan los comentarios: id del bloque de arriba → nombre de la imagen. */
+async function nombresDeComentarios(sb3) {
+  const zip = await JSZip.loadAsync(fs.readFileSync(sb3));
+  const proyecto = JSON.parse(await zip.file('project.json').async('string'));
+  const nombres = new Map();
+  for (const objeto of proyecto.targets) {
+    for (const comentario of Object.values(objeto.comments ?? {})) {
+      const texto = comentario.text?.trim();
+      if (comentario.blockId && NOMBRE_EN_COMENTARIO.test(texto)) nombres.set(comentario.blockId, texto);
+    }
+  }
+  const repetidos = [...nombres.values()].filter((n, i, todos) => todos.indexOf(n) !== i);
+  if (repetidos.length) throw new Error(`${path.basename(sb3)}: nombres repetidos en los comentarios: ${repetidos.join(', ')}`);
+  return nombres;
+}
 
 const { values: opciones, positionals } = parseArgs({
   allowPositionals: true,
@@ -357,7 +380,7 @@ function glifosATrazo(fuente, texto) {
   const [a, b, c, d, e, f] = texto.matriz;
   const partes = texto.glifos.map((g) => datosDeTrazado(fuente.getPath(g.c, g.x, g.y, texto.tamano, { kerning: false })));
   const transformacion = a === 1 && b === 0 && c === 0 && d === 1
-    ? (e || f ? ` transform="translate(${redondear(e)},${redondear(f)})"` : '')
+    ? (redondear(e) || redondear(f) ? ` transform="translate(${redondear(e)},${redondear(f)})"` : '')
     : ` transform="matrix(${[a, b, c, d, e, f].map(redondear).join(',')})"`;
   const opacidad = texto.opacidad !== '1' ? ` fill-opacity="${texto.opacidad}"` : '';
   return `<path fill="${texto.relleno}"${opacidad}${transformacion} d="${partes.join('')}"/>`;
@@ -450,11 +473,13 @@ async function main() {
       }
       const nombre = path.basename(sb3, '.sb3');
       const salida = path.dirname(path.dirname(sb3));
-      // Una imagen por hilo: -<objeto> si hay programas en varios objetos y -1, -2… si un
-      // objeto tiene varios hilos (en orden de lectura en el área de bloques).
+      const comentarios = await nombresDeComentarios(sb3);
+      // Una imagen por hilo. Si el bloque de arriba tiene un comentario con el nombre
+      // (bloque-led…), se usa ese; si no, el del .sb3 con -<objeto> si hay programas en
+      // varios objetos y -1, -2… si un objeto tiene varios hilos (en orden de lectura).
       for (const { objeto, programas } of porObjeto) {
         for (const [i, programa] of programas.entries()) {
-          const base = [
+          const base = comentarios.get(programa.id) ?? [
             nombre,
             porObjeto.length > 1 ? enKebab(objeto) : null,
             programas.length > 1 ? String(i + 1) : null,
