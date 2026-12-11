@@ -13,8 +13,9 @@ Recursos gráficos que quedan por rehacer y subir a este repositorio. Los nombre
   - [x] Los 16 bloques de la placa con sus valores por defecto
   - [ ] Variantes que usa la guía de inicio, si hacen falta (p. ej. `Bloque_LED_RGB_naranja.png`,
     `_blanco`, `_apagado`)
-- [ ] **Bloques de LearningML**
-  - Carpeta: `software/learningml/bloques/`, prefijo `bloque-` (p. ej. `bloque-clasificar-texto.svg`)
+- [x] **Bloques de LearningML**
+  - Carpeta: `software/learningml/bloques/`, prefijo `bloque-` (p. ej. `bloque-clasificar-texto.svg`),
+    generados desde `bloques/fuentes/bloques-learningml.sb3` (los 9 bloques de la extensión)
 - [x] **Logo de EchidnaML**
   - Carpeta: `logos/echidnaml/`: `logo-echidnaml.svg`, su versión PNG y el editable en `fuentes/`
 - [ ] **Programas de ejemplo**

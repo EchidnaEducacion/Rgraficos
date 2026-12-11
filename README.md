@@ -36,6 +36,7 @@ software/
     bloques/            Bloques sueltos generados desde bloques/fuentes/bloques-placa.sb3
   learningml/           Capturas de las fases, entrenamiento y prueba de modelos (ver su README)
     programas/          Programas con bloques de LearningML, igual que en echidnablocks/
+    bloques/            Bloques sueltos de LearningML, desde bloques/fuentes/bloques-learningml.sb3
   arduino-ide/          Capturas del IDE de Arduino
 proyectos/              Portadas y animaciones de proyectos y actividades
 identidad/              Manual de identidad corporativa (PDF) y su editable
@@ -158,7 +159,8 @@ script abre el editor de bloques de EchidnaML instalado en un Chrome sin pantall
   `-2`… Si hay programas en varios objetos, se añade el nombre del objeto: `-escenario`, `-objeto1`…
 - **Nombre desde un comentario**: si el bloque de arriba de un hilo tiene un comentario de Scratch
   con solo un nombre (`bloque-led`, `programa-…`), la imagen se llama así. Es lo que se usa para
-  los bloques sueltos, que están todos en `software/echidnablocks/bloques/fuentes/bloques-placa.sb3`.
+  los bloques sueltos, que están en `software/echidnablocks/bloques/fuentes/bloques-placa.sb3` y
+  `software/learningml/bloques/fuentes/bloques-learningml.sb3`.
 
 ### Cómo regenerar las imágenes
 
