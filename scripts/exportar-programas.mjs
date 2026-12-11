@@ -12,7 +12,8 @@
  * padre de fuentes/ con el nombre del .sb3: fuentes/programa-hola-mundo.sb3 →
  * programa-hola-mundo.svg y programa-hola-mundo.png. Si hay programas en varios
  * objetos se añade el del objeto (-escenario, -objeto1…) y si un objeto tiene varios
- * hilos se numeran en orden de lectura (-1, -2…). Si el bloque de arriba de un hilo
+ * hilos se numeran en orden de lectura (-1, -2…) y se genera además una imagen con
+ * todos juntos, sin número. Si el bloque de arriba de un hilo
  * tiene un comentario de Scratch con solo un nombre (bloque-led, programa-…), la
  * imagen se llama así: es lo que se usa para los bloques sueltos.
  *
@@ -400,8 +401,7 @@ async function incrustarImagenes(svg, cache) {
   return svg;
 }
 
-function componerSvg(programa, fuente) {
-  const [x, y, ancho, alto] = programa.caja.map(redondear);
+function contenidoDe(programa, fuente) {
   let contenido = programa.contenido;
   for (const t of programa.textos) {
     contenido = contenido.replace(new RegExp(`<g data-texto="${t.id}"(?:/>|></g>)`), glifosATrazo(fuente, t));
@@ -415,8 +415,30 @@ function componerSvg(programa, fuente) {
     .replace(/rgb\((\d+), (\d+), (\d+)\)/g, (_, r, g, b) => '#' + [r, g, b].map((n) => Number(n).toString(16).padStart(2, '0')).join(''))
     .replace(/="(-?[\d.]+)px"/g, '="$1"')
     .replace(/ transform="translate\(([^)]*)\) ?"/g, ' transform="translate($1)"');
-  return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ' +
-    `width="${ancho}" height="${alto}" viewBox="${x} ${y} ${ancho} ${alto}">\n${contenido}\n</svg>\n`;
+  return contenido;
+}
+
+const envolver = ([x, y, ancho, alto], contenido) =>
+  '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ' +
+  `width="${ancho}" height="${alto}" viewBox="${x} ${y} ${ancho} ${alto}">\n${contenido}\n</svg>\n`;
+
+/** Un hilo en su propio SVG. */
+const componerSvg = (programa, fuente) => envolver(programa.caja.map(redondear), contenidoDe(programa, fuente));
+
+// Espacio extra entre hilos en la imagen conjunta (se suma a los márgenes de cada uno).
+const SEPARACION = 16;
+
+/** Todos los hilos de un objeto en un SVG: uno al lado de otro, en orden de lectura y alineados arriba. */
+function componerConjunto(programas, fuente) {
+  let x = 0;
+  const partes = programas.map((p) => {
+    const [px, py, ancho] = p.caja;
+    const parte = `<g transform="translate(${redondear(x - px)},${redondear(-py)})">${contenidoDe(p, fuente)}</g>`;
+    x += ancho + SEPARACION;
+    return parte;
+  });
+  const alto = Math.max(...programas.map((p) => p.caja[3]));
+  return envolver([0, 0, redondear(x - SEPARACION), redondear(alto)], partes.join('\n'));
 }
 
 async function svgAPng(navegador, svg, png) {
@@ -479,6 +501,12 @@ async function main() {
       const nombre = path.basename(sb3, '.sb3');
       const salida = path.dirname(path.dirname(sb3));
       const comentarios = await nombresDeComentarios(sb3);
+      const guardar = async (svgSinIconos, base) => {
+        const svg = await incrustarImagenes(svgSinIconos, cache);
+        fs.writeFileSync(path.join(salida, `${base}.svg`), svg);
+        await svgAPng(navegador, svg, path.join(salida, `${base}.png`));
+        console.log(`✓ ${path.relative(REPO, path.join(salida, base))}.svg y .png (EchidnaML ${version})`);
+      };
       // Una imagen por hilo. Si el bloque de arriba tiene un comentario con el nombre
       // (bloque-led…), se usa ese; si no, el del .sb3 con -<objeto> si hay programas en
       // varios objetos y -1, -2… si un objeto tiene varios hilos (en orden de lectura).
@@ -489,10 +517,14 @@ async function main() {
             porObjeto.length > 1 ? enKebab(objeto) : null,
             programas.length > 1 ? String(i + 1) : null,
           ].filter(Boolean).join('-');
-          const svg = await incrustarImagenes(componerSvg(programa, fuente), cache);
-          fs.writeFileSync(path.join(salida, `${base}.svg`), svg);
-          await svgAPng(navegador, svg, path.join(salida, `${base}.png`));
-          console.log(`✓ ${path.relative(REPO, path.join(salida, base))}.svg y .png (EchidnaML ${version})`);
+          await guardar(componerSvg(programa, fuente), base);
+        }
+        // Si el objeto tiene varios hilos sin nombre propio, también una imagen con todos juntos,
+        // sin número: programa-rgb-anidado.svg (y programa-rgb-anidado-1.svg, -2.svg).
+        const sinNombre = programas.filter((p) => !comentarios.has(p.id));
+        if (sinNombre.length > 1) {
+          const base = [nombre, porObjeto.length > 1 ? enKebab(objeto) : null].filter(Boolean).join('-');
+          await guardar(componerConjunto(sinNombre, fuente), base);
         }
       }
       await pagina.close();

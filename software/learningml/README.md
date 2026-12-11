@@ -12,7 +12,7 @@ learningml/
 
 Los programas se generan igual que los de [EchidnaBlocks](../echidnablocks/README.md): desde los
 `.sb3` de `programas/fuentes/`, con `scripts/exportar-programas.mjs` y EchidnaML 1.6.2, en SVG y PNG
-a 2x, una imagen por hilo. Los bloques sueltos llevan su nombre en un comentario de Scratch dentro
+a 2x, una imagen por hilo y, si hay varios, otra sin número con todos juntos. Los bloques sueltos llevan su nombre en un comentario de Scratch dentro
 del `.sb3`, como los de la placa. Cómo regenerarlas está en el
 [README general](../../README.md#programas-y-bloques-de-echidnaml).
 

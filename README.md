@@ -156,7 +156,9 @@ script abre el editor de bloques de EchidnaML instalado en un Chrome sin pantall
   unas 8 veces su tamaño.
 - **Una imagen por hilo** (cada bloque de inicio con sus bloques). Si un objeto tiene varios hilos,
   se numeran en orden de lectura en el editor (de arriba abajo y de izquierda a derecha): `-1`,
-  `-2`… Si hay programas en varios objetos, se añade el nombre del objeto: `-escenario`, `-objeto1`…
+  `-2`…, y además se genera una imagen con todos los hilos juntos, uno al lado de otro y alineados
+  arriba, sin número (`programa-mkmk-piano.svg`). Si hay programas en varios objetos, se añade el
+  nombre del objeto: `-escenario`, `-objeto1`…
 - **Nombre desde un comentario**: si el bloque de arriba de un hilo tiene un comentario de Scratch
   con solo un nombre (`bloque-led`, `programa-…`), la imagen se llama así. Es lo que se usa para
   los bloques sueltos, que están en `software/echidnablocks/bloques/fuentes/bloques-placa.sb3` y

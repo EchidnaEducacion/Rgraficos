@@ -1,6 +1,7 @@
 # Sustituciones en GuiaInicioEchidnaML (docs/ y slides/).
 # Columnas (separadas por tabuladores): imagen antigua, imagen de Rgraficos y nota.
 # Varias imágenes nuevas separadas por « + » (se sustituyen a mano: cambia la maquetación).
+# Las capturas con varios hilos usan la imagen conjunta (sin número).
 # Sin imagen nueva: todavía no existe en Rgraficos.
 antigua	nueva	nota
 HolaMundo.png	software/echidnablocks/programas/programa-hola-mundo.svg
@@ -13,13 +14,13 @@ Ejemplo_MkMk_piano.png	software/echidnablocks/programas/programa-mkmk-piano-1.sv
 Ejemplo_MkMk_sensibilidad.png	software/echidnablocks/programas/programa-mkmk-piano-2.svg
 Ejemplo_temperatura.png	software/echidnablocks/programas/programa-dice-temperatura.svg	El texto cambia: «Hola, ahora hace…» pasa a «Hola, hace…», como en el ejemplo de EchidnaML
 Ejemplo_temperatura_RGB.png	software/echidnablocks/programas/programa-termometro-rgb.svg
-Ejemplo_RGB_anidados.png	software/echidnablocks/programas/programa-rgb-anidado-1.svg + software/echidnablocks/programas/programa-rgb-anidado-2.svg
+Ejemplo_RGB_anidados.png	software/echidnablocks/programas/programa-rgb-anidado.svg
 Ejemplo_vumetro.png	software/echidnablocks/programas/programa-vumetro.svg
-Ejemplo_Vumetro-media.png	software/echidnablocks/programas/programa-vumetro-media-sonido-1.svg + software/echidnablocks/programas/programa-vumetro-media-sonido-2.svg
+Ejemplo_Vumetro-media.png	software/echidnablocks/programas/programa-vumetro-media-sonido.svg
 Ejemplo_Telesketch_eje_x.png	software/echidnablocks/programas/programa-telesketch-guia-inicio.svg
 Ejemplo_acelerometro_eje_x.png	software/echidnablocks/programas/programa-movemos-el-echidna-guia-inicio.svg
-Ejemplo_acelerometro.png	software/echidnablocks/programas/programa-movemos-el-echidna-1.svg + software/echidnablocks/programas/programa-movemos-el-echidna-2.svg
-Ejemplo_modelo_imagenes.png	software/learningml/programas/programa-modelo-imagen-1.svg + software/learningml/programas/programa-modelo-imagen-2.svg
+Ejemplo_acelerometro.png	software/echidnablocks/programas/programa-movemos-el-echidna.svg
+Ejemplo_modelo_imagenes.png	software/learningml/programas/programa-modelo-imagen.svg
 Bloque_LED.png	software/echidnablocks/bloques/bloque-led.svg
 Bloque_pulsador.png	software/echidnablocks/bloques/bloque-pulsador.svg
 Bloque_zumbador.png	software/echidnablocks/bloques/bloque-zumbador.svg

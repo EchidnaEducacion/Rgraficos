@@ -17,7 +17,7 @@ todas a la misma escala. Cómo se generan y cómo regenerarlas está en el
 
 Cada **hilo** (cada bloque de inicio con sus bloques) es una imagen. Si un programa tiene varios
 hilos se numeran en orden de lectura en el editor (de arriba abajo y de izquierda a derecha):
-`-1`, `-2`… Si tiene programas en varios objetos, se añade el nombre del objeto (`-escenario`,
+`-1`, `-2`…, y la imagen sin número tiene todos los hilos juntos, uno al lado de otro. Si tiene programas en varios objetos, se añade el nombre del objeto (`-escenario`,
 `-objeto1`…).
 
 En los bloques sueltos, cada bloque lleva en el `.sb3` un **comentario de Scratch con su nombre**
