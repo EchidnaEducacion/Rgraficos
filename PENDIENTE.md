@@ -11,8 +11,10 @@ Recursos gráficos que quedan por rehacer y subir a este repositorio. Los nombre
   - Carpeta: `software/echidnablocks/bloques/`, prefijo `bloque-` (p. ej. `bloque-led-rgb.svg`),
     generados desde `bloques/fuentes/bloques-placa.sb3` (cada bloque lleva su nombre en un comentario)
   - [x] Los 16 bloques de la placa con sus valores por defecto
-  - [ ] Variantes que usa la guía de inicio, si hacen falta (p. ej. `Bloque_LED_RGB_naranja.png`,
-    `_blanco`, `_apagado`)
+  - [ ] LED RGB con el naranja de Echidna (R 254, G 109, B 4), sin prisa: la guía
+    (`Bloque_LED_RGB_naranja.png`) y la web (`led-rgb/bloque-led-rgb-naranja.png`) siguen con la
+    captura PNG. Cuando exista, añadirlo a `sustituciones/guia-inicio.tsv` y `sustituciones/web.tsv`.
+    Otras variantes (`_blanco`, `_apagado`) solo si alguien las usa
 - [x] **Bloques de LearningML**
   - Carpeta: `software/learningml/bloques/`, prefijo `bloque-` (p. ej. `bloque-clasificar-texto.svg`),
     generados desde `bloques/fuentes/bloques-learningml.sb3` (los 9 bloques de la extensión)
