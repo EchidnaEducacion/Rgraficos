@@ -16,6 +16,11 @@ antiguas.** La excepción son los [componentes de Fritzing](hardware/fritzing/),
 cual desde el repositorio [Recursos](https://github.com/EchidnaEducacion/Recursos). Cuando una imagen nueva está lista, sustituye a la antigua en los repositorios que la
 usan.
 
+Aquí solo van las imágenes que se comparten entre repositorios. Las que usa un único recurso y
+no se van a reutilizar se quedan en ese repositorio: por ejemplo, las ayudas de las diapositivas
+de la guía de inicio (`AyudaHolaMundo`, `AyudaTimbre`), que se pasan directamente en SVG a
+GuiaInicioEchidnaML.
+
 Lo que falta por hacer está en [PENDIENTE.md](PENDIENTE.md).
 
 ## Estructura
