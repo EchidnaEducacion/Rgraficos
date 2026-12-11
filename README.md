@@ -38,6 +38,7 @@ proyectos/              Portadas y animaciones de proyectos y actividades
 identidad/              Manual de identidad corporativa (PDF) y su editable
 difusion/               Trípticos, carteles, imágenes para redes sociales, pegatinas
 plantillas/             Plantillas de portadas y diapositivas
+scripts/                Scripts para generar imágenes (programas de EchidnaML desde los .sb3)
 ```
 
 Cada carpeta puede tener una subcarpeta `fuentes/` con los archivos editables
@@ -66,8 +67,8 @@ busca por ese nombre.
 | `lupa-` | Detalle ampliado de una zona de la placa | `lupa-leds.png` |
 | `esquema-` | Esquemas eléctricos | `esquema-led-rgb.png` |
 | `conexion-` | Cómo conectar un complemento | `conexion-servomotor.png` |
-| `bloque-` | Un bloque de EchidnaBlocks | `bloque-led-verde.png` |
-| `programa-` | Programa de ejemplo completo | `programa-semaforo.png` |
+| `bloque-` | Un bloque de EchidnaBlocks | `bloque-led-verde.svg` |
+| `programa-` | Programa de ejemplo completo | `programa-semaforo.svg` |
 | `captura-` | Capturas de pantalla de software | `captura-entorno-learningml.png` |
 | `diagrama-` | Diagramas explicativos | `diagrama-puesta-en-marcha.png` |
 | `portada-` | Portadas de proyectos, diapositivas o entradas | `portada-hola-mundo.png` |
@@ -101,7 +102,9 @@ Ejemplos de renombrado:
 
 - **Formatos**
   - SVG para logos, iconos y diagramas vectoriales.
-  - PNG para capturas de pantalla, bloques y esquemas (fondo transparente cuando tenga sentido).
+  - SVG, con su PNG a 2x, para los programas y bloques de EchidnaML: se generan desde los `.sb3`
+    (ver [Programas y bloques de EchidnaML](#programas-y-bloques-de-echidnaml)).
+  - PNG para capturas de pantalla y esquemas (fondo transparente cuando tenga sentido).
   - JPG para fotografías.
   - GIF solo para animaciones cortas.
 - **Resolución**: las fotos con lado largo de al menos 2000 px; las capturas, a ser posible,
@@ -120,6 +123,58 @@ Ejemplos de renombrado:
 - Misma orientación, iluminación y escala en las series de imágenes (por ejemplo, todas las lupas).
 - Capturas de pantalla sin barras del sistema, pestañas ni cursor, con la ventana siempre al mismo tamaño.
 - Mismo encuadre para imágenes equivalentes en distintas placas o idiomas.
+
+## Programas y bloques de EchidnaML
+
+Los programas (`programa-`) y bloques (`bloque-`) de EchidnaBlocks y LearningML **no son
+capturas de pantalla**: se generan desde los `.sb3` con `scripts/exportar-programas.mjs`. El
+script abre el editor de bloques de EchidnaML instalado en un Chrome sin pantalla, carga cada
+`.sb3` y exporta cada programa como SVG independiente y como PNG a 2x.
+
+- Los `.sb3` van en `fuentes/` con el nombre de la imagen: `software/echidnablocks/fuentes/programa-hola-mundo.sb3`
+  genera `software/echidnablocks/programa-hola-mundo.svg` y `.png`. Los de LearningML, en
+  `software/learningml/fuentes/`.
+- **Escala**: todos a la misma, 1 unidad de bloque = 1 px. Si en algún sitio se necesitan más
+  grandes, se amplían allí (el SVG no pierde calidad) y en la misma proporción para todos, para que
+  el texto de los bloques tenga siempre el mismo tamaño. El PNG aguanta hasta el doble; para más,
+  se regenera con `--escala 3`.
+- **Colores e iconos**: los de la versión de EchidnaML instalada. Si cambian en una versión nueva,
+  basta con regenerar las imágenes.
+- **Letra**: Arial, la que se ve en los bloques en Windows y en Linux con las fuentes de Microsoft
+  (EchidnaML usa la de Scratch: `"Helvetica Neue", Helvetica, sans-serif`). Se convierte en trazos,
+  así que el SVG se ve igual en cualquier sitio sin tener la fuente.
+- **SVG independiente**: estilos como atributos, iconos incrustados, fondo transparente y margen de
+  8 px. El icono del echidna es un PNG de 267 px, como en la extensión de EchidnaML: se ve bien hasta
+  unas 8 veces su tamaño.
+- Si un `.sb3` tiene varios programas, se numeran `-1`, `-2`…: hay que renombrarlos a mano. Solo se
+  exportan los programas del objeto que queda seleccionado al abrir el `.sb3`.
+
+### Cómo regenerar las imágenes
+
+Hace falta EchidnaML instalado (por defecto en `/opt/EchidnaML`; si no, indicar el `app.asar` con
+`--asar` o `ECHIDNAML_ASAR`) y la fuente Arial (`sudo apt install ttf-mscorefonts-installer`). La
+primera vez:
+
+```bash
+cd scripts
+npm install
+npx @puppeteer/browsers install chrome-headless-shell@stable --path ~/.cache/puppeteer
+```
+
+Después, desde `scripts/`:
+
+```bash
+node exportar-programas.mjs                                                     # todos los .sb3 de fuentes/
+node exportar-programas.mjs ../software/echidnablocks/fuentes/programa-semaforo.sb3  # solo uno
+```
+
+El editor se extrae del `app.asar` a una carpeta temporal (`/tmp/rgraficos-echidnaml-<versión>`),
+fuera del repositorio. En Ubuntu 24.04 y derivadas, AppArmor no deja arrancar el sandbox de
+`chrome-headless-shell`: el script usa el sandbox de Chromium o Chrome del sistema si está instalado
+(o el que indique `CHROME_DEVEL_SANDBOX`). Otro Chrome se puede indicar con `CHROME_PATH`.
+
+Antes de confirmar las imágenes regeneradas, revisar con `git diff --stat` que solo cambian las
+esperadas: con la misma versión de EchidnaML el resultado es idéntico.
 
 ## Sustitución en otros repositorios
 
