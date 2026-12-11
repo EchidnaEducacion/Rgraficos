@@ -8,10 +8,13 @@ Recursos gráficos que quedan por rehacer y subir a este repositorio. Los nombre
   - [x] El archivo `.skp` en `hardware/echidnablack2/fuentes/`: `render-echidnablack2.skp`
   - [ ] Exportar los renders
 - [ ] **Bloques de EchidnaBlocks**
-  - Carpeta: `software/echidnablocks/`, prefijo `bloque-` (p. ej. `bloque-led-rgb.svg`)
-  - [ ] Un `.sb3` con los bloques sueltos, para exportarlos con el mismo script
+  - Carpeta: `software/echidnablocks/bloques/`, prefijo `bloque-` (p. ej. `bloque-led-rgb.svg`),
+    generados desde `bloques/fuentes/bloques-placa.sb3` (cada bloque lleva su nombre en un comentario)
+  - [x] Los 16 bloques de la placa con sus valores por defecto
+  - [ ] Variantes que usa la guía de inicio, si hacen falta (p. ej. `Bloque_LED_RGB_naranja.png`,
+    `_blanco`, `_apagado`)
 - [ ] **Bloques de LearningML**
-  - Carpeta: `software/learningml/`, prefijo `bloque-` (p. ej. `bloque-clasificar-texto.svg`)
+  - Carpeta: `software/learningml/bloques/`, prefijo `bloque-` (p. ej. `bloque-clasificar-texto.svg`)
 - [x] **Logo de EchidnaML**
   - Carpeta: `logos/echidnaml/`: `logo-echidnaml.svg`, su versión PNG y el editable en `fuentes/`
 - [ ] **Programas de ejemplo**
@@ -25,7 +28,6 @@ Recursos gráficos que quedan por rehacer y subir a este repositorio. Los nombre
     de LearningML
   - [ ] Pendientes de que se carguen los `.sb3` buenos (los que había no coinciden con los ejemplos de
     EchidnaML 1.6.2 y se han descartado):
-    - `programa-termometro-digital`
     - `programa-modelo-imagen` (LearningML)
     - `programa-modelo-texto` (LearningML)
   - [ ] Variantes de la guía de inicio de Telesketch y Movemos el echidna, con el sufijo `-guia-inicio`

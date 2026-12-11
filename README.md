@@ -33,6 +33,7 @@ software/
   echidnaml/            Diagramas y capturas generales (puesta en marcha, descarga, conexión)
   echidnablocks/        Capturas del entorno, bloques y programas de ejemplo (ver su README)
     programas/          Programas de ejemplo generados desde los .sb3 de programas/fuentes/
+    bloques/            Bloques sueltos generados desde bloques/fuentes/bloques-placa.sb3
   learningml/           Capturas de las fases, entrenamiento y prueba de modelos
     programas/          Programas con bloques de LearningML, igual que en echidnablocks/
   arduino-ide/          Capturas del IDE de Arduino
@@ -155,6 +156,9 @@ script abre el editor de bloques de EchidnaML instalado en un Chrome sin pantall
 - **Una imagen por hilo** (cada bloque de inicio con sus bloques). Si un objeto tiene varios hilos,
   se numeran en orden de lectura en el editor (de arriba abajo y de izquierda a derecha): `-1`,
   `-2`… Si hay programas en varios objetos, se añade el nombre del objeto: `-escenario`, `-objeto1`…
+- **Nombre desde un comentario**: si el bloque de arriba de un hilo tiene un comentario de Scratch
+  con solo un nombre (`bloque-led`, `programa-…`), la imagen se llama así. Es lo que se usa para
+  los bloques sueltos, que están todos en `software/echidnablocks/bloques/fuentes/bloques-placa.sb3`.
 
 ### Cómo regenerar las imágenes
 

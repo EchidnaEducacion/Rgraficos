@@ -6,9 +6,11 @@ Imágenes de EchidnaBlocks, el entorno de programación por bloques de EchidnaML
 echidnablocks/
   programas/            Programas de ejemplo (programa-*.svg y .png)
     fuentes/            Los .sb3 de los que se generan
+  bloques/              Bloques sueltos de la placa (bloque-*.svg y .png)
+    fuentes/            bloques-placa.sb3, del que se generan
 ```
 
-Los programas **no son capturas de pantalla**: se generan desde los `.sb3` de `programas/fuentes/`
+Los programas y bloques **no son capturas de pantalla**: se generan desde los `.sb3` de `fuentes/`
 con `scripts/exportar-programas.mjs`, con EchidnaML 1.6.2. Cada imagen está en SVG y en PNG a 2x,
 todas a la misma escala. Cómo se generan y cómo regenerarlas está en el
 [README general](../../README.md#programas-y-bloques-de-echidnaml).
@@ -17,6 +19,11 @@ Cada **hilo** (cada bloque de inicio con sus bloques) es una imagen. Si un progr
 hilos se numeran en orden de lectura en el editor (de arriba abajo y de izquierda a derecha):
 `-1`, `-2`… Si tiene programas en varios objetos, se añade el nombre del objeto (`-escenario`,
 `-objeto1`…).
+
+En los bloques sueltos, cada bloque lleva en el `.sb3` un **comentario de Scratch con su nombre**
+(`bloque-led`…), que es el que recibe su imagen. Para añadir un bloque: abrir
+`bloques/fuentes/bloques-placa.sb3` en EchidnaML, arrastrar el bloque, ponerle el comentario con
+el nombre, guardar y volver a generar las imágenes.
 
 Los programas con bloques de LearningML están en
 [`../learningml/programas/`](../learningml/programas/).
@@ -52,3 +59,27 @@ la [guía de inicio](https://github.com/EchidnaEducacion/GuiaInicioEchidnaML) en
 Cada imagen tiene su PNG al lado, con el mismo nombre. Las variantes de Telesketch y Movemos el
 echidna de la guía de inicio, que llevarán el sufijo `-guia-inicio`, y el resto de lo que falta
 están en [PENDIENTE.md](../../PENDIENTE.md).
+
+## Bloques
+
+Bloques de la extensión de la placa, con los valores por defecto. En la guía de inicio
+sustituyen a las capturas `Bloque_*.png`.
+
+| Bloque | Imagen |
+|---|---|
+| encender LED rojo | [`bloque-led`](bloques/bloque-led.svg) |
+| encender pin digital D4 | [`bloque-salida-digital`](bloques/bloque-salida-digital.svg) |
+| LED RGB | [`bloque-led-rgb`](bloques/bloque-led-rgb.svg) |
+| brillo del LED verde | [`bloque-led-verde-brillo`](bloques/bloque-led-verde-brillo.svg) |
+| encender zumbador | [`bloque-zumbador`](bloques/bloque-zumbador.svg) |
+| servo al ángulo | [`bloque-servo`](bloques/bloque-servo.svg) |
+| servo de rotación continua | [`bloque-servo-continuo`](bloques/bloque-servo-continuo.svg) |
+| ¿botón pulsado? | [`bloque-pulsador`](bloques/bloque-pulsador.svg) |
+| ¿MkMk activado? | [`bloque-mkmk`](bloques/bloque-mkmk.svg) |
+| ¿entrada digital activada? | [`bloque-entrada-digital`](bloques/bloque-entrada-digital.svg) |
+| leer entrada analógica | [`bloque-entrada-analogica`](bloques/bloque-entrada-analogica.svg) |
+| leer sensor de luz | [`bloque-sensor-luz`](bloques/bloque-sensor-luz.svg) |
+| leer temperatura | [`bloque-temperatura`](bloques/bloque-temperatura.svg) |
+| leer micrófono | [`bloque-microfono`](bloques/bloque-microfono.svg) |
+| leer joystick | [`bloque-joystick`](bloques/bloque-joystick.svg) |
+| leer acelerómetro | [`bloque-acelerometro`](bloques/bloque-acelerometro.svg) |
