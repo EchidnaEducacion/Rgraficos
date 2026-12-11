@@ -21,8 +21,7 @@ Recursos gráficos que quedan por rehacer y subir a este repositorio. Los nombre
   - [x] Escala (1 unidad de bloque = 1 px), colores e iconos de EchidnaML 1.6.2 y letra Arial
   - [x] `programa-hola-mundo`
   - [ ] Resto de `.sb3` de los ejemplos de EchidnaML
-  - [ ] Variantes de la guía de inicio de Telesketch y Movemos el echidna: decidir el sufijo
-    (propuesta: `-guia-inicio`) y anotarlo en el README
+  - [ ] Variantes de la guía de inicio de Telesketch y Movemos el echidna, con el sufijo `-guia-inicio`
   - [ ] Programas de LearningML en `software/learningml/`
   - Opcional: cambiar el icono del echidna (PNG de 267 px) por el SVG del repositorio, si hacen falta
     imágenes muy grandes (carteles) o archivos más ligeros

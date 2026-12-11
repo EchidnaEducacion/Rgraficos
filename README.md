@@ -82,6 +82,8 @@ busca por ese nombre.
 - Orientación: `-izquierda`, `-derecha`, `-horizontal`, `-vertical`
 - Idioma: `-gl`, `-en` (sin sufijo = español)
 - Placa: `-black2`, `-shield`, si el mismo sujeto existe en varias placas
+- Recurso: `-guia-inicio`, si un programa es distinto en la guía de inicio y en los ejemplos de
+  EchidnaML (`programa-telesketch.svg` es el de EchidnaML; `programa-telesketch-guia-inicio.svg`, el de la guía)
 
 **No** incluir fechas, `final`, `v2`, `nuevo`... en el nombre: el historial lo lleva git.
 
