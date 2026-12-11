@@ -29,7 +29,8 @@ Los programas con bloques de LearningML están en [`../learningml/`](../learning
 
 ## Programas
 
-Todos son los ejemplos de EchidnaML (Archivo > Ejemplos). En el de Telesketch se ha quitado un
+Todos son los ejemplos de EchidnaML (Archivo > Ejemplos), salvo las dos versiones de la guía de
+inicio (`-guia-inicio`), que solo usan el eje X. En el de Telesketch se ha quitado un
 hilo suelto del escenario (un «por siempre» sin bloque de inicio que se había quedado olvidado). La última columna indica el proyecto de
 la [guía de inicio](https://github.com/EchidnaEducacion/GuiaInicioEchidnaML) en el que aparecen.
 
@@ -48,16 +49,17 @@ la [guía de inicio](https://github.com/EchidnaEducacion/GuiaInicioEchidnaML) en
 | RGB anidado | [`-1`](programas/programa-rgb-anidado-1.svg), [`-2`](programas/programa-rgb-anidado-2.svg) | Recorre todos los colores con bucles anidados (1) y los muestra en el LED RGB (2). | 2.8 Termómetro de colores |
 | Vúmetro | [`programa-vumetro`](programas/programa-vumetro.svg) | Enciende más o menos LED según el sonido del micrófono. | 2.9 Vúmetro |
 | Vúmetro con media | [`-1`](programas/programa-vumetro-media-sonido-1.svg), [`-2`](programas/programa-vumetro-media-sonido-2.svg) | Enciende los LED según la media del sonido (1), que se calcula con 10 lecturas del micrófono (2). | |
-| Telesketch | [`-escenario`](programas/programa-telesketch-escenario.svg), [`-objeto1-1`](programas/programa-telesketch-objeto1-1.svg), [`-objeto1-2`](programas/programa-telesketch-objeto1-2.svg) | Dibuja con el joystick. Escenario: pone la cuadrícula. Objeto1: prepara el lápiz (1) y lo mueve con el joystick en los ejes X e Y (2). | 2.10 Telesketch (la guía usa otra versión) |
-| Movemos el echidna | [`-1`](programas/programa-movemos-el-echidna-1.svg), [`-2`](programas/programa-movemos-el-echidna-2.svg) | Mueve el echidna inclinando la placa (acelerómetro X e Y) (1) y lo hace saltar al levantarla (eje Z) (2). | 2.11 Movemos el echidna (la guía usa otra versión) |
+| Telesketch | [`-escenario`](programas/programa-telesketch-escenario.svg), [`-objeto1-1`](programas/programa-telesketch-objeto1-1.svg), [`-objeto1-2`](programas/programa-telesketch-objeto1-2.svg) | Dibuja con el joystick. Escenario: pone la cuadrícula. Objeto1: prepara el lápiz (1) y lo mueve con el joystick en los ejes X e Y (2). | 2.10 Telesketch (la guía usa `-guia-inicio`) |
+| Telesketch (guía de inicio) | [`programa-telesketch-guia-inicio`](programas/programa-telesketch-guia-inicio.svg) | Baja el lápiz y lo mueve con el joystick solo en el eje X. | 2.10 Telesketch |
+| Movemos el echidna | [`-1`](programas/programa-movemos-el-echidna-1.svg), [`-2`](programas/programa-movemos-el-echidna-2.svg) | Mueve el echidna inclinando la placa (acelerómetro X e Y) (1) y lo hace saltar al levantarla (eje Z) (2). | 2.11 Movemos el echidna (la guía usa `-guia-inicio`) |
+| Movemos el echidna (guía de inicio) | [`programa-movemos-el-echidna-guia-inicio`](programas/programa-movemos-el-echidna-guia-inicio.svg) | Mueve el echidna inclinando la placa, solo en el eje X. | 2.11 Movemos el echidna |
 | Servo con joystick | [`programa-servo-joystick`](programas/programa-servo-joystick.svg) | Gira el servo de D4 con el joystick. | |
 | Servo de rotación continua | [`-1`](programas/programa-servo-continuo-1.svg), [`-2`](programas/programa-servo-continuo-2.svg) | Los pulsadores SR y SL eligen el sentido y la velocidad (1), que se aplican al servo de D4 (2). | |
 | Sensor de infrarrojos: aparcamiento | [`-1`](programas/programa-sensor-ir-parking-1.svg), [`-2`](programas/programa-sensor-ir-parking-2.svg) | Lee el sensor de infrarrojos de A2 (1) y pita más deprisa cuanto más cerca está el obstáculo (2). | |
 | Sensor de humedad | [`-1`](programas/programa-humedad-monitorizacion-1.svg), [`-2`](programas/programa-humedad-monitorizacion-2.svg) | Lee el sensor de humedad de A2 (1) y enciende el LED verde si la lectura pasa de 600 o el rojo si no (2). | |
 
-Cada imagen tiene su PNG al lado, con el mismo nombre. Las variantes de Telesketch y Movemos el
-echidna de la guía de inicio, que llevarán el sufijo `-guia-inicio`, y el resto de lo que falta
-están en [PENDIENTE.md](../../PENDIENTE.md).
+Cada imagen tiene su PNG al lado, con el mismo nombre. Lo que falta está en
+[PENDIENTE.md](../../PENDIENTE.md).
 
 ## Bloques
 
