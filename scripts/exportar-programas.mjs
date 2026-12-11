@@ -26,7 +26,8 @@
  *     estilos calculados escritos como atributos, iconos incrustados como data URI,
  *     texto convertido en trazos con la fuente de --fuente, fondo transparente,
  *     margen uniforme y escala fija (1 unidad de bloque = 1 px).
- *  4. Renderiza ese SVG (ya sin el editor) a PNG a 2x.
+ *  4. Renderiza ese SVG (ya sin el editor) a PNG a 2x. Si el SVG no ha cambiado y ya
+ *     tiene PNG, no lo vuelve a renderizar (--forzar-png para rehacerlos todos).
  *
  * Variables de entorno:
  *   ECHIDNAML_ASAR       Ruta al app.asar (por defecto /opt/EchidnaML/resources/app.asar).
@@ -86,6 +87,8 @@ const { values: opciones, positionals } = parseArgs({
     margen: { type: 'string', default: '8' }, // en unidades de bloque (= px del SVG)
     escala: { type: 'string', default: '2' }, // densidad del PNG
     asar: { type: 'string', default: process.env.ECHIDNAML_ASAR || '/opt/EchidnaML/resources/app.asar' },
+    // Renderiza otra vez los PNG aunque su SVG no haya cambiado.
+    'forzar-png': { type: 'boolean', default: false },
   },
 });
 const MARGEN = Number(opciones.margen);
@@ -441,7 +444,7 @@ function componerConjunto(programas, fuente) {
   return envolver([0, 0, redondear(x - SEPARACION), redondear(alto)], partes.join('\n'));
 }
 
-async function svgAPng(navegador, svg, png) {
+async function capturarPng(navegador, svg) {
   const pagina = await navegador.newPage();
   const [, , ancho, alto] = svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);
   await pagina.setViewport({ width: Math.ceil(ancho), height: Math.ceil(alto), deviceScaleFactor: ESCALA_PNG });
@@ -449,9 +452,24 @@ async function svgAPng(navegador, svg, png) {
     '<style>html,body{margin:0;background:transparent}img{display:block}</style>' +
       `<img src="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}">`,
   );
-  await pagina.waitForFunction(() => document.querySelector('img').complete);
-  await pagina.screenshot({ path: png, omitBackground: true, clip: { x: 0, y: 0, width: ancho, height: alto } });
+  await pagina.evaluate(() => document.querySelector('img').decode());
+  const png = await pagina.screenshot({ omitBackground: true, clip: { x: 0, y: 0, width: ancho, height: alto } });
   await pagina.close();
+  return Buffer.from(png);
+}
+
+/** Se renderiza hasta que dos capturas seguidas coinciden, por si alguna sale incompleta. */
+async function svgAPng(navegador, svg, png) {
+  let anterior = await capturarPng(navegador, svg);
+  for (let intento = 0; intento < 5; intento++) {
+    const actual = await capturarPng(navegador, svg);
+    if (actual.equals(anterior)) {
+      fs.writeFileSync(png, actual);
+      return;
+    }
+    anterior = actual;
+  }
+  throw new Error(`El PNG de ${path.basename(png)} sale distinto en cada captura`);
 }
 
 // ---------------------------------------------------------------- principal
@@ -467,12 +485,16 @@ async function main() {
   const base = `http://127.0.0.1:${servidor.address().port}`;
 
   prepararSandbox();
-  const navegador = await puppeteer.launch({
+  const lanzar = async () => puppeteer.launch({
     executablePath: await rutaDeChrome(),
     headless: 'shell',
     // El escenario de Scratch necesita WebGL: en Chrome sin pantalla, por software.
     args: ['--lang=es', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
   });
+  const navegador = await lanzar();
+  // Los PNG se renderizan en otro navegador, sin el editor abierto: en el mismo, algunos
+  // salían con unos píxeles distintos según lo que se hubiera cargado antes.
+  const navegadorPng = await lanzar();
   const cache = new Map();
   try {
     for (const sb3 of archivos) {
@@ -503,9 +525,12 @@ async function main() {
       const comentarios = await nombresDeComentarios(sb3);
       const guardar = async (svgSinIconos, base) => {
         const svg = await incrustarImagenes(svgSinIconos, cache);
-        fs.writeFileSync(path.join(salida, `${base}.svg`), svg);
-        await svgAPng(navegador, svg, path.join(salida, `${base}.png`));
-        console.log(`✓ ${path.relative(REPO, path.join(salida, base))}.svg y .png (EchidnaML ${version})`);
+        const [rutaSvg, rutaPng] = ['svg', 'png'].map((e) => path.join(salida, `${base}.${e}`));
+        // El PNG sale del SVG: si el SVG es el mismo y ya tiene PNG, se deja como está.
+        const igual = fs.existsSync(rutaPng) && fs.existsSync(rutaSvg) && fs.readFileSync(rutaSvg, 'utf8') === svg;
+        fs.writeFileSync(rutaSvg, svg);
+        if (!igual || opciones['forzar-png']) await svgAPng(navegadorPng, svg, rutaPng);
+        console.log(`✓ ${path.relative(REPO, path.join(salida, base))}.svg y .png${igual ? ' (sin cambios)' : ''} (EchidnaML ${version})`);
       };
       // Una imagen por hilo. Si el bloque de arriba tiene un comentario con el nombre
       // (bloque-led…), se usa ese; si no, el del .sb3 con -<objeto> si hay programas en
@@ -531,6 +556,7 @@ async function main() {
     }
   } finally {
     await navegador.close();
+    await navegadorPng.close();
     servidor.close();
   }
 }

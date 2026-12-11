@@ -186,7 +186,12 @@ Después, desde `scripts/`:
 ```bash
 node exportar-programas.mjs                                                               # todos
 node exportar-programas.mjs ../software/echidnablocks/programas/fuentes/programa-semaforo.sb3  # solo uno
+node exportar-programas.mjs --forzar-png                                                  # rehace también los PNG
 ```
+
+Un PNG solo se vuelve a renderizar si su SVG ha cambiado (o con `--forzar-png`). Se renderiza en un
+navegador aparte, sin el editor abierto, porque en el mismo algunos PNG salían con unos píxeles
+distintos.
 
 El editor se extrae del `app.asar` a una carpeta temporal (`/tmp/rgraficos-echidnaml-<versión>`),
 fuera del repositorio. En Ubuntu 24.04 y derivadas, AppArmor no deja arrancar el sandbox de
