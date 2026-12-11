@@ -71,6 +71,7 @@ sustituyen a las capturas `Bloque_*.png`.
 | encender LED rojo | [`bloque-led`](bloques/bloque-led.svg) |
 | encender pin digital D4 | [`bloque-salida-digital`](bloques/bloque-salida-digital.svg) |
 | LED RGB | [`bloque-led-rgb`](bloques/bloque-led-rgb.svg) |
+| LED RGB con el naranja de Echidna (R 254, G 109, B 4) | [`bloque-led-rgb-naranja`](bloques/bloque-led-rgb-naranja.svg) |
 | brillo del LED verde | [`bloque-led-verde-brillo`](bloques/bloque-led-verde-brillo.svg) |
 | encender zumbador | [`bloque-zumbador`](bloques/bloque-zumbador.svg) |
 | servo al ángulo | [`bloque-servo`](bloques/bloque-servo.svg) |
@@ -79,6 +80,7 @@ sustituyen a las capturas `Bloque_*.png`.
 | ¿MkMk activado? | [`bloque-mkmk`](bloques/bloque-mkmk.svg) |
 | ¿entrada digital activada? | [`bloque-entrada-digital`](bloques/bloque-entrada-digital.svg) |
 | leer entrada analógica | [`bloque-entrada-analogica`](bloques/bloque-entrada-analogica.svg) |
+| leer entrada analógica A2 (sensores de infrarrojos y de humedad) | [`bloque-entrada-analogica-a2`](bloques/bloque-entrada-analogica-a2.svg) |
 | leer sensor de luz | [`bloque-sensor-luz`](bloques/bloque-sensor-luz.svg) |
 | leer temperatura | [`bloque-temperatura`](bloques/bloque-temperatura.svg) |
 | leer micrófono | [`bloque-microfono`](bloques/bloque-microfono.svg) |
